@@ -62,6 +62,15 @@ function validateProductInput(body, categories, { partial = false } = {}) {
     const okStates = seed.STATES.map((s) => s.id);
     out.state = okStates.includes(st) ? st : 'autre';
   }
+  if (body.type != null || !partial) {
+    const t = String(body.type || 'neuf');
+    out.type = (seed.TYPES || []).some((x) => x.id === t) ? t : 'neuf';
+  }
+  if (body.condition != null) {
+    const c = String(body.condition || '');
+    const ok = (seed.CONDITIONS || []).some((x) => x.id === c);
+    out.condition = c === '' || ok ? c : '';
+  }
   if (body.variants != null || !partial) {
     const variants = Array.isArray(body.variants) ? body.variants : [];
     if (variants.length === 0) errors.push('au moins une variante requise');
@@ -97,11 +106,14 @@ function validateProductInput(body, categories, { partial = false } = {}) {
       cosmetic: clampStr(o.cosmetic, 200),
       warranty: clampStr(o.warranty, 200),
       stockQty: stock != null && !Number.isNaN(stock) ? Math.max(0, Math.round(stock)) : null,
+      unlock: clampStr(o.unlock, 200),
+      boxContents: clampStr(o.boxContents, 400),
     };
   }
   if (body.visible != null) out.visible = !!body.visible;
   if (body.soldOut != null) out.soldOut = !!body.soldOut;
   if (body.isNew != null) out.isNew = !!body.isNew;
+  if (body.featured != null) out.featured = !!body.featured;
   return { errors, out };
 }
 
@@ -112,7 +124,14 @@ function publicCatalog(catalog) {
   const usedCatIds = new Set(visibleProducts.map((p) => p.category));
   // catégories vides masquées côté public
   const publicCats = cats.filter((c) => usedCatIds.has(c.id) || c.id === 'troc').sort((a, b) => (a.order || 0) - (b.order || 0));
-  return { settings: catalog.settings, categories: publicCats, products: visibleProducts, version: catalog.version };
+  return {
+    settings: catalog.settings,
+    categories: publicCats,
+    products: visibleProducts,
+    conditions: seed.CONDITIONS,
+    types: seed.TYPES,
+    version: catalog.version,
+  };
 }
 
 // ---------- auth middleware ----------
@@ -227,7 +246,7 @@ exports.handler = async (event) => {
           while (existing.has(id)) id = `${baseId}-${++n}`;
           const now = new Date().toISOString();
           const product = Object.assign(
-            { id, description: '', photos: [], optional: { colors: [], ram: '', batteryPct: null, cosmetic: '', warranty: '', stockQty: null }, visible: true, soldOut: false, isNew: false, createdAt: now, updatedAt: now },
+            { id, type: 'neuf', condition: '', description: '', photos: [], optional: { colors: [], ram: '', batteryPct: null, cosmetic: '', warranty: '', stockQty: null, unlock: '', boxContents: '' }, visible: true, soldOut: false, isNew: false, featured: false, createdAt: now, updatedAt: now },
             out,
             { id, updatedAt: now }
           );
@@ -292,9 +311,9 @@ exports.handler = async (event) => {
       if (guard) return guard;
       const body = parseBody(event);
       if (!body) return err(400, 'JSON invalide');
-      const allowed = ['name', 'slogan', 'logoUrl', 'whatsapp', 'whatsappDisplay', 'email', 'city', 'deliveryZones', 'deliveryRates', 'payment', 'trocRules', 'homeText', 'currency'];
+      const allowed = ['name', 'slogan', 'logoUrl', 'whatsapp', 'whatsappDisplay', 'email', 'city', 'landmark', 'hours', 'deliveryZones', 'deliveryRates', 'payment', 'paymentMethods', 'guarantee', 'reassurance', 'trocRules', 'homeText', 'currency'];
       const patch = {};
-      for (const k of allowed) if (body[k] != null) patch[k] = clampStr(body[k], k === 'homeText' || k === 'trocRules' || k === 'deliveryZones' || k === 'deliveryRates' || k === 'payment' ? 4000 : 300);
+      for (const k of allowed) if (body[k] != null) patch[k] = clampStr(body[k], ['homeText','trocRules','deliveryZones','deliveryRates','payment','paymentMethods','guarantee','reassurance'].includes(k) ? 4000 : 300);
       const res = await store.updateCatalog((c) => { c.settings = Object.assign({}, c.settings, patch); return c; });
       if (!res.ok) return err(409, 'conflit de version, réessayez');
       return json(200, { ok: true, settings: res.catalog.settings, version: res.catalog.version });

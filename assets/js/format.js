@@ -13,7 +13,28 @@
     'occasion-locale': 'Occasion locale',
     autre: 'Autre'
   };
+  var CONDITION_LABELS = {
+    'neuf-scelle': 'Neuf scellé',
+    'comme-neuf': 'Comme neuf',
+    'tres-bon': 'Très bon état',
+    bon: 'Bon état'
+  };
+  var CONDITION_DESCS = {
+    'neuf-scelle': 'Jamais ouvert, blister d’origine.',
+    'comme-neuf': 'Aucune trace visible.',
+    'tres-bon': 'Micro-rayures invisibles à 30 cm.',
+    bon: 'Traces d’usage visibles, fonctionnement parfait.'
+  };
+
   function stateLabel(s) { return STATE_LABELS[s] || 'Autre'; }
+  function conditionLabel(c) { return CONDITION_LABELS[c] || ''; }
+  function conditionDesc(c) { return CONDITION_DESCS[c] || ''; }
+  function typeOf(p) { return p.type || (p.category === 'venus-usa' || p.state === 'venu-usa' ? 'usa' : 'neuf'); }
+  function typeLabel(p) { return typeOf(p) === 'usa' ? 'Venu USA' : 'Neuf scellé'; }
+  function displayCondition(p) {
+    var c = p.condition || (p.state === 'neuf-scelle' ? 'neuf-scelle' : '');
+    return conditionLabel(c) || (typeOf(p) === 'usa' ? 'Venu USA' : stateLabel(p.state));
+  }
   function stateBadgeClass(s) {
     return ({ 'neuf-scelle': 'badge-neuf', 'venu-usa': 'badge-usa', 'occasion-locale': 'badge-occasion', autre: 'badge-autre' })[s] || 'badge-autre';
   }
@@ -41,18 +62,21 @@
   function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
 
   // construction du message WhatsApp prérempli (encodeURIComponent)
-  function whatsappOrderUrl(settings, product, variant, productUrl) {
+  function whatsappOrderUrl(settings, product, variant) {
     var num = String((settings && settings.whatsapp) || '2290163820954').replace(/[^\d]/g, '');
-    var lines = [
-      'Bonjour, je souhaite commander :',
-      'Modèle : ' + (product.name || ''),
-      'État : ' + stateLabel(product.state),
-      'Stockage choisi : ' + ((variant && variant.label) || ''),
-      'Prix : ' + formatPrice(variant && variant.price),
-      'Lien : ' + (productUrl || '')
-    ];
-    return 'https://wa.me/' + num + '?text=' + encodeURIComponent(lines.join('\n'));
+    var model = (product && product.name) || '[Modèle]';
+    var storage = (variant && variant.label) || '[Stockage]';
+    var colors = (product && product.optional && product.optional.colors) || [];
+    var color = colors.length ? colors.join('/') : '[Couleur]';
+    var etat = displayCondition(product) || '[État]';
+    var price = formatPrice(variant && variant.price);
+    var msg = 'Bonjour COULIDIATI CENTER 👋 Je suis intéressé(e) par : ' + model + ' ' + storage + ' – ' + color + ' – ' + etat + ' – ' + price + '. Est-il toujours disponible ?';
+    return 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
   }
 
-  global.CC = { formatPrice: formatPrice, stateLabel: stateLabel, stateBadgeClass: stateBadgeClass, el: el, clear: clear, whatsappOrderUrl: whatsappOrderUrl, STATE_LABELS: STATE_LABELS };
+  global.CC = {
+    formatPrice: formatPrice, stateLabel: stateLabel, stateBadgeClass: stateBadgeClass,
+    conditionLabel: conditionLabel, conditionDesc: conditionDesc, typeOf: typeOf, typeLabel: typeLabel, displayCondition: displayCondition,
+    el: el, clear: clear, whatsappOrderUrl: whatsappOrderUrl, STATE_LABELS: STATE_LABELS, CONDITION_LABELS: CONDITION_LABELS, CONDITION_DESCS: CONDITION_DESCS
+  };
 })(window);

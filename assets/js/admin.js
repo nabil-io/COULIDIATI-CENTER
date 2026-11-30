@@ -5,6 +5,14 @@
   var app = document.getElementById('app');
   var current = 'products';
   var cache = { products: [], categories: [], settings: {} };
+  var CONDITIONS = [
+    { id: 'neuf-scelle', label: 'Neuf scellé' },
+    { id: 'comme-neuf', label: 'Comme neuf' },
+    { id: 'tres-bon', label: 'Très bon état' },
+    { id: 'bon', label: 'Bon état' }
+  ];
+  function typeOf(p) { return p.type || (p.category === 'venus-usa' || p.state === 'venu-usa' ? 'usa' : 'neuf'); }
+  function condLabel(c) { var f = CONDITIONS.filter(function (x) { return x.id === c; })[0]; return f ? f.label : ''; }
 
   // ---------------- API ----------------
   function api(path, opts) {
@@ -65,15 +73,16 @@
   // ---------------- écrans ----------------
   function renderLogin(msg) {
     CC.clear(app);
-    var pwd = CC.el('input', { type: 'password', id: 'pwd', autocomplete: 'current-password', 'aria-label': 'Mot de passe', minlength: 1 });
-    var toggle = CC.el('button', { type: 'button', class: 'btn btn-ghost', text: 'Afficher', 'aria-pressed': 'false' });
+    var pwd = CC.el('input', { type: 'password', id: 'pwd', autocomplete: 'current-password', 'aria-label': 'Mot de passe', required: true });
+    var toggle = CC.el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Afficher', 'aria-pressed': 'false' });
     toggle.addEventListener('click', function () { var show = pwd.type === 'password'; pwd.type = show ? 'text' : 'password'; toggle.textContent = show ? 'Masquer' : 'Afficher'; toggle.setAttribute('aria-pressed', show ? 'true' : 'false'); });
     var errBox = CC.el('p', { class: 'notice error', role: 'alert', hidden: true });
     var submit = CC.el('button', { type: 'submit', class: 'btn btn-primary btn-block', text: 'Se connecter' });
-    var form = CC.el('form', { class: 'admin-card' }, [
+    var form = CC.el('form', { class: 'admin-form' }, [
       CC.el('h1', { text: 'Administration' }),
-      msg ? CC.el('p', { class: 'notice', text: msg }) : null,
-      CC.el('div', { class: 'field' }, [CC.el('label', { for: 'pwd', text: 'Mot de passe' }), CC.el('div', { class: 'pw-row' }, [pwd, toggle])]),
+      CC.el('p', { class: 'muted-note', text: 'Espace réservé à COULIDIATI CENTER.' }),
+      msg ? CC.el('p', { class: 'notice info', text: msg }) : null,
+      CC.el('div', { class: 'field' }, [CC.el('label', { for: 'pwd', text: 'Mot de passe' }), CC.el('div', { class: 'flex gap-8' }, [pwd, toggle])]),
       errBox, submit
     ]);
     form.addEventListener('submit', function (ev) {
@@ -87,20 +96,14 @@
         })
         .catch(function () { submit.disabled = false; errBox.textContent = 'Erreur réseau.'; errBox.hidden = false; });
     });
-    var wrap = CC.el('div', { class: 'login-wrap' }, [
-      CC.el('div', { class: 'center-col' }, [CC.el('img', { src: '/assets/brand/logo.svg', alt: '', width: 56, height: 56 }), CC.el('h1', { text: 'COULIDIATI CENTER' })]),
-      form
-    ]);
-    app.appendChild(wrap);
+    app.appendChild(CC.el('div', { class: 'admin-login' }, [CC.el('div', { class: 'admin-login-card' }, [form])]));
   }
 
   function renderApp(mustChangeCode) {
     CC.clear(app);
-    var topbar = CC.el('div', { class: 'admin-topbar' }, [
-      CC.el('div', { class: 'wrap' }, [
-        CC.el('strong', { text: 'COULIDIATI CENTER · Administration' }),
-        CC.el('button', { type: 'button', class: 'btn btn-ghost', text: 'Déconnexion', id: 'logout' })
-      ])
+    var topbar = CC.el('div', { class: 'admin-top' }, [
+      CC.el('h1', { text: 'COULIDIATI CENTER · Admin' }),
+      CC.el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Déconnexion', id: 'logout' })
     ]);
     var nav = CC.el('nav', { class: 'admin-nav', 'aria-label': 'Sections' });
     var tabs = [['products', 'Produits'], ['categories', 'Catégories'], ['settings', 'Réglages'], ['backup', 'Sauvegarde'], ['password', 'Mot de passe']];
@@ -109,10 +112,10 @@
       b.addEventListener('click', function () { current = t[0]; renderTab(nav); });
       nav.appendChild(b);
     });
-    var notice = CC.el('div', { class: 'wrap', id: 'app-notice' });
-    if (mustChangeCode) notice.appendChild(CC.el('p', { class: 'notice info', text: 'Conseil : vous pouvez changer votre mot de passe dans l’onglet « Mot de passe ». Ce n’est pas obligatoire.' }));
-    var main = CC.el('main', { class: 'admin-main wrap', id: 'app-main' });
-    app.appendChild(topbar); app.appendChild(nav); app.appendChild(notice); app.appendChild(main);
+    var notice = CC.el('div', { id: 'app-notice' });
+    if (mustChangeCode) notice.appendChild(CC.el('div', { class: 'admin-main' }, [CC.el('p', { class: 'notice info', text: 'Conseil : vous pouvez changer votre mot de passe dans l’onglet « Mot de passe ».' })]));
+    var main = CC.el('main', { class: 'admin-main', id: 'app-main' });
+    app.appendChild(CC.el('div', { class: 'admin-shell' }, [topbar, nav, notice, main]));
     document.getElementById('logout').addEventListener('click', function () {
       fetch('/api/logout', { method: 'POST', credentials: 'same-origin', headers: { 'X-Coulidiati-Request': '1' } }).then(function () { renderLogin(); });
     });
@@ -134,34 +137,44 @@
 
   // ================= PRODUITS =================
   function renderProducts(main) {
-    var toolbar = CC.el('div', { class: 'toolbar' }, [
-      CC.el('input', { type: 'search', id: 'p-search', placeholder: 'Rechercher…', 'aria-label': 'Rechercher un produit', class: 'input-pill grow' }),
-      CC.el('button', { type: 'button', class: 'btn btn-primary', id: 'p-add', text: '+ Ajouter' })
-    ]);
+    var search = CC.el('input', { type: 'search', id: 'p-search', placeholder: 'Rechercher un produit…', 'aria-label': 'Rechercher un produit', class: 'grow' });
+    var typeF = CC.el('select', { id: 'p-type' }, [CC.el('option', { value: '', text: 'Tous types' }), CC.el('option', { value: 'neuf', text: 'Neuf scellé' }), CC.el('option', { value: 'usa', text: 'Venu USA' })]);
+    var statusF = CC.el('select', { id: 'p-status' }, [CC.el('option', { value: '', text: 'Tous statuts' }), CC.el('option', { value: 'visible', text: 'Visible' }), CC.el('option', { value: 'hidden', text: 'Masqué' }), CC.el('option', { value: 'soldout', text: 'Épuisé' }), CC.el('option', { value: 'featured', text: 'En vedette' })]);
+    var add = CC.el('button', { type: 'button', class: 'btn btn-primary', id: 'p-add', text: '+ Ajouter un produit' });
+    var toolbar = CC.el('div', { class: 'admin-toolbar' }, [search, typeF, statusF, add]);
     var list = CC.el('div', { class: 'admin-card', id: 'p-list' });
     var editorWrap = CC.el('div', { id: 'p-editor' });
     main.appendChild(toolbar); main.appendChild(list); main.appendChild(editorWrap);
-    document.getElementById('p-add').addEventListener('click', function () { openEditor(null); });
-    toolbar.querySelector('#p-search').addEventListener('input', function () { renderList(list, this.value); });
-    loadProducts(function () { renderList(list, ''); });
+    add.addEventListener('click', function () { openEditor(null); });
+    function doRender() { renderList(list, search.value, typeF.value, statusF.value); }
+    search.addEventListener('input', doRender); typeF.addEventListener('change', doRender); statusF.addEventListener('change', doRender);
+    loadProducts(doRender);
   }
 
   function loadProducts(cb) {
     api('/products', { method: 'GET', headers: { 'X-Coulidiati-Request': '1' } }).then(function (d) { cache.products = d.products || []; cache.categories = d.categories || []; if (cb) cb(); }).catch(function (e) { toast(e.message, true); });
   }
 
-  function renderList(list, query) {
+  function renderList(list, query, typeFilter, statusFilter) {
     CC.clear(list);
     var q = (query || '').trim().toLowerCase();
-    var items = cache.products.filter(function (p) { return !q || (p.name + ' ' + (p.variants || []).map(function (v) { return v.label; }).join(' ')).toLowerCase().indexOf(q) !== -1; });
+    var items = cache.products.filter(function (p) {
+      if (q && (p.name + ' ' + (p.variants || []).map(function (v) { return v.label; }).join(' ')).toLowerCase().indexOf(q) === -1) return false;
+      if (typeFilter && typeOf(p) !== typeFilter) return false;
+      if (statusFilter === 'visible' && p.visible === false) return false;
+      if (statusFilter === 'hidden' && p.visible !== false) return false;
+      if (statusFilter === 'soldout' && !p.soldOut) return false;
+      if (statusFilter === 'featured' && !p.featured) return false;
+      return true;
+    });
     if (items.length === 0) { list.appendChild(CC.el('p', { class: 'hint', text: 'Aucun produit.' })); return; }
     items.forEach(function (p) {
-      var thumb = CC.el('img', { class: 'admin-thumb', alt: '', src: (p.photos && p.photos[0] && p.photos[0].src) || '/assets/brand/logo.svg', width: 48, height: 48 });
+      var thumb = CC.el('img', { class: 'admin-thumb', alt: '', src: (p.photos && p.photos[0] && p.photos[0].src) || '/assets/brand/logo.svg', width: 56, height: 56 });
       var price = (p.variants && p.variants[0]) ? CC.formatPrice(p.variants[0].price) : '—';
-      var meta = [CC.stateLabel(p.state), p.visible === false ? 'masqué' : 'visible', p.soldOut ? 'épuisé' : null, p.isNew ? 'nouvel arrivage' : null].filter(Boolean).join(' · ');
+      var meta = [typeOf(p) === 'usa' ? 'Venu USA' : 'Neuf scellé', condLabel(p.condition) || CC.stateLabel(p.state), p.visible === false ? 'masqué' : 'visible', p.soldOut ? 'épuisé' : null, p.featured ? 'en vedette' : null, p.isNew ? 'nouveau' : null].filter(Boolean).join(' · ');
       var row = CC.el('div', { class: 'admin-row' }, [
         thumb,
-        CC.el('div', { class: 'admin-row-main' }, [CC.el('strong', { text: p.name }), CC.el('div', { class: 'hint', text: price + ' · ' + meta })]),
+        CC.el('div', { class: 'admin-row-main' }, [CC.el('strong', { text: p.name }), CC.el('p', { class: 'hint', text: price + ' · ' + meta })]),
         CC.el('div', { class: 'admin-actions' }, actionButtons(p))
       ]);
       list.appendChild(row);
@@ -172,13 +185,13 @@
     return [
       btn('Modifier', function () { openEditor(p); }),
       btn('Dupliquer', function () { duplicate(p); }),
+      btn(p.featured ? 'Retirer vedette' : 'En vedette', function () { patch(p, { featured: !p.featured }); }),
+      btn(p.soldOut ? 'Disponible' : 'Épuisé', function () { patch(p, { soldOut: !p.soldOut }); }),
       btn(p.visible === false ? 'Afficher' : 'Masquer', function () { patch(p, { visible: p.visible === false }); }),
-      btn(p.soldOut ? 'Rendre dispo' : 'Épuisé', function () { patch(p, { soldOut: !p.soldOut }); }),
-      btn(p.isNew ? 'Retirer nouveau' : 'Nouvel arrivage', function () { patch(p, { isNew: !p.isNew }); }),
       btn('Supprimer', function () { removeProduct(p); }, true)
     ];
   }
-  function btn(label, fn, danger) { var b = CC.el('button', { type: 'button', class: 'btn btn-ghost', text: label }); if (danger) b.classList.add('color-danger'); b.addEventListener('click', fn); return b; }
+  function btn(label, fn, danger) { var b = CC.el('button', { type: 'button', class: 'btn btn-ghost btn-sm' + (danger ? ' btn-danger' : ''), text: label }); b.addEventListener('click', fn); return b; }
 
   function patch(p, changes) {
     var body = Object.assign({}, p, changes);
@@ -199,59 +212,65 @@
   function openEditor(p) {
     var wrap = document.getElementById('p-editor'); CC.clear(wrap);
     var isNew = !p;
-    var model = p ? JSON.parse(JSON.stringify(p)) : { name: '', category: (cache.categories[0] || {}).id || 'neufs-scelles', state: 'neuf-scelle', variants: [{ label: '128 Go', price: 0 }], description: '', photos: [], optional: { colors: [], ram: '', batteryPct: null, cosmetic: '', warranty: '', stockQty: null }, visible: true, soldOut: false, isNew: false };
-    model.optional = model.optional || {};
+    var model = p ? JSON.parse(JSON.stringify(p)) : {
+      name: '', category: (cache.categories[0] || {}).id || 'neufs-scelles', type: 'neuf', state: 'neuf-scelle', condition: 'neuf-scelle',
+      variants: [{ label: '128 Go', price: 0 }], description: '', photos: [],
+      optional: { colors: [], ram: '', batteryPct: null, cosmetic: '', warranty: '', stockQty: null, unlock: '', boxContents: '' },
+      visible: true, soldOut: false, isNew: false, featured: false
+    };
+    model.optional = Object.assign({ colors: [], ram: '', batteryPct: null, cosmetic: '', warranty: '', stockQty: null, unlock: '', boxContents: '' }, model.optional || {});
     model.photos = (model.photos || []).slice(0, 4);
     model.variants = (model.variants && model.variants.length ? model.variants : [{ label: '', price: 0 }]);
+    model.type = model.type || typeOf(model);
+    model.condition = model.condition || (model.type === 'neuf' ? 'neuf-scelle' : '');
 
-    var form = CC.el('form', { class: 'admin-card' }, [CC.el('h2', { text: isNew ? 'Nouveau produit' : 'Modifier ' + model.name })]);
-
-    function field(labelText, inputEl, hint) { return CC.el('div', { class: 'field' }, [CC.el('label', { text: labelText }), inputEl].concat(hint ? [CC.el('p', { class: 'hint', text: hint })] : [])); }
+    var form = CC.el('form', { class: 'admin-card admin-form' }, [CC.el('h2', { text: isNew ? 'Nouveau produit' : 'Modifier : ' + model.name })]);
+    function field(labelText, inputEl, hint) { var c = [CC.el('label', { text: labelText }), inputEl]; if (hint) c.push(CC.el('p', { class: 'field-hint', text: hint })); return CC.el('div', { class: 'field' }, c); }
 
     var nameIn = CC.el('input', { type: 'text', value: model.name, required: true, maxlength: 160 });
+    var typeSel = CC.el('select', {}, [CC.el('option', { value: 'neuf', text: 'Neuf scellé', selected: model.type === 'neuf' }), CC.el('option', { value: 'usa', text: 'Venu USA', selected: model.type === 'usa' })]);
+    var condSel = CC.el('select', {}, [CC.el('option', { value: '', text: '— Choisir —', selected: !model.condition })].concat(CONDITIONS.map(function (c) { return CC.el('option', { value: c.id, text: c.label, selected: model.condition === c.id }); })));
     var catSel = CC.el('select', {}); cache.categories.filter(function (c) { return c.id !== 'troc'; }).forEach(function (c) { catSel.appendChild(CC.el('option', { value: c.id, text: c.name, selected: c.id === model.category })); });
-    var stateSel = CC.el('select', {}); Object.keys(CC.STATE_LABELS).forEach(function (s) { stateSel.appendChild(CC.el('option', { value: s, text: CC.STATE_LABELS[s], selected: s === model.state })); });
-    var descIn = CC.el('textarea', { maxlength: 4000, text: model.description });
+    var descIn = CC.el('textarea', { maxlength: 4000 }); descIn.value = model.description || '';
 
-    form.appendChild(field('Nom', nameIn));
-    form.appendChild(CC.el('div', { class: 'grid-2' }, [field('Catégorie', catSel), field('État', stateSel)]));
-    form.appendChild(field('Description', descIn));
+    form.appendChild(field('Nom du modèle *', nameIn));
+    form.appendChild(CC.el('div', { class: 'grid-2' }, [field('Type', typeSel), field('État (grille)', condSel)]));
+    form.appendChild(CC.el('div', { class: 'grid-2' }, [field('Catégorie interne', catSel), field('Description', descIn)]));
 
     // variantes
-    var varWrap = CC.el('div', { class: 'field' }, [CC.el('label', { text: 'Variantes (stockage + prix, nombre libre)' })]);
-    var varList = CC.el('div', {});
+    var varList = CC.el('div', { class: 'variant-editor' });
     function renderVariants() {
       CC.clear(varList);
       model.variants.forEach(function (v, i) {
-        var labelIn = CC.el('input', { type: 'text', value: v.label, placeholder: 'Stockage (ex. 128 Go)', 'aria-label': 'Libellé variante', class: 'input-flex' });
-        var priceIn = CC.el('input', { type: 'number', min: 0, step: 1, value: v.price, 'aria-label': 'Prix FCFA', placeholder: 'Prix FCFA', class: 'input-price' });
-        labelIn.addEventListener('input', function () { v.label = labelIn.value; });
-        priceIn.addEventListener('input', function () { v.price = parseInt(priceIn.value, 10) || 0; });
+        var lIn = CC.el('input', { type: 'text', value: v.label || '', placeholder: 'Stockage (ex. 128 Go)', class: 'v-label', 'aria-label': 'Stockage' });
+        var pIn = CC.el('input', { type: 'number', min: 0, step: 1, value: v.price, placeholder: 'Prix FCFA', class: 'v-price', 'aria-label': 'Prix FCFA' });
+        lIn.addEventListener('input', function () { v.label = lIn.value; });
+        pIn.addEventListener('input', function () { v.price = parseInt(pIn.value, 10) || 0; });
         var rm = btn('✕', function () { model.variants.splice(i, 1); if (!model.variants.length) model.variants.push({ label: '', price: 0 }); renderVariants(); });
-        varList.appendChild(CC.el('div', { class: 'flex-row gap8' }, [labelIn, priceIn, rm]));
+        varList.appendChild(CC.el('div', { class: 'variant-row' }, [lIn, pIn, rm]));
       });
     }
     renderVariants();
-    var addVar = btn('+ Variante', function () { model.variants.push({ label: '', price: 0 }); renderVariants(); });
-    varWrap.appendChild(varList); varWrap.appendChild(addVar);
-    form.appendChild(varWrap);
+    var addVar = CC.el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: '+ Ajouter une variante' });
+    addVar.addEventListener('click', function () { model.variants.push({ label: '', price: 0 }); renderVariants(); });
+    form.appendChild(CC.el('div', { class: 'field' }, [CC.el('label', { text: 'Variantes (stockage + prix) *' }), varList, addVar]));
 
-    // photos (max 4, compression, reorder, delete, camera)
-    var photoWrap = CC.el('div', { class: 'field' }, [CC.el('label', { text: 'Photos (jusqu’à 4)' })]);
-    var photoList = CC.el('div', { class: 'photo-edit' });
+    // photos
+    var photoList = CC.el('div', { class: 'photo-editor' });
     var photoErr = CC.el('p', { class: 'field-error', hidden: true });
-    var fileIn = CC.el('input', { type: 'file', accept: 'image/*', multiple: true, capture: 'environment', 'aria-label': 'Ajouter des photos' });
-    var uploadStatus = CC.el('p', { class: 'hint' });
+    var fileIn = CC.el('input', { type: 'file', accept: 'image/*', multiple: true, 'aria-label': 'Ajouter des photos' });
+    var uploadStatus = CC.el('p', { class: 'field-hint' });
     function renderPhotos() {
       CC.clear(photoList);
       model.photos.forEach(function (ph, i) {
-        var img = CC.el('img', { alt: '', src: ph.src });
-        var del = CC.el('button', { type: 'button', 'aria-label': 'Supprimer la photo', text: '×' });
-        del.addEventListener('click', function () { model.photos.splice(i, 1); renderPhotos(); });
-        var up = btn('↑', function () { if (i > 0) { var t = model.photos[i - 1]; model.photos[i - 1] = model.photos[i]; model.photos[i] = t; renderPhotos(); } });
-        var down = btn('↓', function () { if (i < model.photos.length - 1) { var t = model.photos[i + 1]; model.photos[i + 1] = model.photos[i]; model.photos[i] = t; renderPhotos(); } });
-        var thumb = CC.el('div', { class: 'thumb' }, [img, del]);
-        photoList.appendChild(CC.el('div', {}, [thumb, CC.el('div', { class: 'flex-row sm' }, [up, down])]));
+        var img = CC.el('img', { alt: '', src: ph.src, width: 88, height: 88 });
+        var del = CC.el('button', { type: 'button', class: 'photo-del', 'aria-label': 'Supprimer la photo', text: '×' });
+        del.addEventListener('click', function () { model.photos.splice(i, 1); renderPhotos(); refreshPreview(); });
+        var up = CC.el('button', { type: 'button', text: '↑', 'aria-label': 'Monter' });
+        var down = CC.el('button', { type: 'button', text: '↓', 'aria-label': 'Descendre' });
+        up.addEventListener('click', function () { if (i > 0) { var t = model.photos[i - 1]; model.photos[i - 1] = model.photos[i]; model.photos[i] = t; renderPhotos(); refreshPreview(); } });
+        down.addEventListener('click', function () { if (i < model.photos.length - 1) { var t = model.photos[i + 1]; model.photos[i + 1] = model.photos[i]; model.photos[i] = t; renderPhotos(); refreshPreview(); } });
+        photoList.appendChild(CC.el('div', { class: 'photo-item' }, [img, del, CC.el('div', { class: 'photo-moves' }, [up, down])]));
       });
     }
     renderPhotos();
@@ -261,70 +280,120 @@
       if (room <= 0) { photoErr.textContent = '4 photos maximum.'; photoErr.hidden = false; return; }
       photoErr.hidden = true;
       var todo = filesArr.slice(0, room);
-      uploadStatus.textContent = 'Traitement…';
+      uploadStatus.textContent = 'Compression et envoi…';
       var chain = Promise.resolve();
       todo.forEach(function (f) {
-        chain = chain.then(function () {
-          return compressImage(f, 1200, 0.8).then(function (c) { return uploadImage(c.blob, c.mime); }).then(function (src) { model.photos.push({ id: src.split('/').pop(), src: src, alt: model.name }); renderPhotos(); });
-        });
+        chain = chain.then(function () { return compressImage(f, 1200, 0.8).then(function (c) { return uploadImage(c.blob, c.mime); }).then(function (src) { model.photos.push({ id: src.split('/').pop(), src: src, alt: nameIn.value || 'Produit' }); renderPhotos(); refreshPreview(); }); });
       });
       chain.then(function () { uploadStatus.textContent = ''; }).catch(function (e) { uploadStatus.textContent = ''; photoErr.textContent = e.message || 'Échec image'; photoErr.hidden = false; });
     });
-    photoWrap.appendChild(photoList); photoWrap.appendChild(fileIn); photoWrap.appendChild(uploadStatus); photoWrap.appendChild(photoErr);
-    photoWrap.appendChild(CC.el('p', { class: 'hint', text: 'Galerie ou prise directe. Compression automatique : 1200 px max, WebP/JPEG qualité 0,8, < 500 Ko visés.' }));
-    form.appendChild(photoWrap);
+    form.appendChild(CC.el('div', { class: 'field' }, [CC.el('label', { text: 'Photos (jusqu’à 4) *' }), photoList, fileIn, uploadStatus, photoErr, CC.el('p', { class: 'field-hint', text: 'Compression automatique : 1200 px max, WebP/JPEG ~0,8. Utilisez des photos nettes sur fond uniforme.' })]));
 
-    // champs facultatifs
+    // champs produit
     var o = model.optional;
     var colorsIn = CC.el('input', { type: 'text', value: (o.colors || []).join(', '), placeholder: 'ex. Noir, Bleu' });
-    var ramIn = CC.el('input', { type: 'text', value: o.ram || '', placeholder: 'ex. 6 Go' });
-    var batIn = CC.el('input', { type: 'number', min: 0, max: 100, value: o.batteryPct == null ? '' : o.batteryPct, placeholder: 'ex. 92' });
-    var cosmeticIn = CC.el('input', { type: 'text', value: o.cosmetic || '', placeholder: 'ex. très bon état' });
-    var warIn = CC.el('input', { type: 'text', value: o.warranty || '', placeholder: 'ex. 12 mois' });
     var stockIn = CC.el('input', { type: 'number', min: 0, value: o.stockQty == null ? '' : o.stockQty, placeholder: 'ex. 3' });
-    var opt = CC.el('fieldset', { class: 'admin-card' }, [CC.el('legend', { text: 'Champs facultatifs (affichés seulement s’ils sont remplis)' })]);
-    opt.appendChild(CC.el('div', { class: 'grid-2' }, [
-      field('Couleurs', colorsIn), field('RAM', ramIn), field('Batterie (%)', batIn),
-      field('État esthétique', cosmeticIn), field('Garantie', warIn), field('Quantité en stock', stockIn)
-    ]));
-    form.appendChild(opt);
+    var batIn = CC.el('input', { type: 'number', min: 0, max: 100, value: o.batteryPct == null ? '' : o.batteryPct, placeholder: 'ex. 88' });
+    var batField = field('Santé batterie % (venu USA)', batIn, 'Affiché uniquement pour les venus USA.');
+    var unlockIn = CC.el('input', { type: 'text', value: o.unlock || '', placeholder: 'ex. Tous opérateurs / iCloud libre' });
+    var boxIn = CC.el('input', { type: 'text', value: o.boxContents || '', placeholder: 'ex. Boîte, câble, facture' });
+    var warIn = CC.el('input', { type: 'text', value: o.warranty || '', placeholder: 'ex. 3 mois (ou laisser vide pour utiliser le réglage global)' });
+
+    function syncType() { batField.style.display = typeSel.value === 'usa' ? '' : 'none'; if (typeSel.value === 'neuf' && !condSel.value) condSel.value = 'neuf-scelle'; }
+    typeSel.addEventListener('change', syncType); syncType();
+
+    form.appendChild(CC.el('div', { class: 'grid-2' }, [field('Couleur(s)', colorsIn), field('Quantité en stock', stockIn)]));
+    form.appendChild(CC.el('div', { class: 'grid-2' }, [batField, field('Déblocage', unlockIn)]));
+    form.appendChild(CC.el('div', { class: 'grid-2' }, [field('Contenu de la boîte', boxIn), field('Garantie (produit)', warIn)]));
 
     // flags
     var visIn = CC.el('input', { type: 'checkbox', checked: model.visible !== false });
     var soldIn = CC.el('input', { type: 'checkbox', checked: !!model.soldOut });
     var newIn = CC.el('input', { type: 'checkbox', checked: !!model.isNew });
-    form.appendChild(CC.el('div', { class: 'filter-row' }, [
-      CC.el('label', {}, [visIn, document.createTextNode(' Visible')]),
+    var featIn = CC.el('input', { type: 'checkbox', checked: !!model.featured });
+    form.appendChild(CC.el('div', { class: 'check-row' }, [
+      CC.el('label', {}, [visIn, document.createTextNode(' Visible sur le site')]),
       CC.el('label', {}, [soldIn, document.createTextNode(' Épuisé')]),
-      CC.el('label', {}, [newIn, document.createTextNode(' Nouvel arrivage')])
+      CC.el('label', {}, [newIn, document.createTextNode(' Nouvel arrivage')]),
+      CC.el('label', {}, [featIn, document.createTextNode(' En vedette (accueil)')])
     ]));
 
+    // preview
+    var previewBox = CC.el('div', { class: 'admin-preview' }, [CC.el('h3', { text: 'Aperçu de la carte' }), CC.el('div', { id: 'card-preview' })]);
+    function refreshPreview() {
+      var pv = document.getElementById('card-preview'); if (!pv) return;
+      CC.clear(pv);
+      var tmp = {
+        id: model.id || 'preview', name: nameIn.value || 'Nom du produit', type: typeSel.value, condition: condSel.value,
+        state: typeSel.value === 'usa' ? 'venu-usa' : 'neuf-scelle',
+        variants: model.variants.length ? model.variants : [{ label: '128 Go', price: 0 }],
+        photos: model.photos.length ? model.photos : [{ src: '/assets/brand/logo.svg', alt: '' }],
+        optional: { batteryPct: batIn.value === '' ? null : Number(batIn.value), stockQty: stockIn.value === '' ? null : Number(stockIn.value) },
+        soldOut: soldIn.checked, featured: featIn.checked, isNew: newIn.checked, visible: true
+      };
+      pv.appendChild(previewCard(tmp));
+    }
+    form.appendChild(previewBox);
+    [nameIn, typeSel, condSel, batIn, stockIn, visIn, soldIn, newIn, featIn].forEach(function (el) { el.addEventListener('input', refreshPreview); el.addEventListener('change', refreshPreview); });
+
     var save = CC.el('button', { type: 'submit', class: 'btn btn-primary', text: 'Enregistrer' });
-    var cancel = btn('Annuler', function () { CC.clear(wrap); });
-    form.appendChild(CC.el('div', { class: 'filter-row mt-14' }, [save, cancel]));
+    var cancel = CC.el('button', { type: 'button', class: 'btn btn-ghost', text: 'Annuler' });
+    cancel.addEventListener('click', function () { CC.clear(wrap); });
+    form.appendChild(CC.el('div', { class: 'flex gap-8 flex-wrap mt-16' }, [save, cancel]));
 
     form.addEventListener('submit', function (ev) {
-      ev.preventDefault(); save.disabled = true;
+      ev.preventDefault();
+      if (!nameIn.value.trim()) { toast('Le nom est requis', true); return; }
+      var validVariants = model.variants.filter(function (v) { return (v.label || '').trim(); });
+      if (!validVariants.length) { toast('Ajoutez au moins une variante avec un stockage', true); return; }
+      for (var i = 0; i < validVariants.length; i++) { var pr = parseInt(validVariants[i].price, 10); if (isNaN(pr) || pr < 0) { toast('Prix invalide', true); return; } }
+      var bat = batIn.value === '' ? null : Number(batIn.value);
+      if (bat !== null && (isNaN(bat) || bat < 0 || bat > 100)) { toast('Batterie : 0 à 100', true); return; }
+      save.disabled = true;
       var body = {
-        name: nameIn.value.trim(), category: catSel.value, state: stateSel.value, description: descIn.value,
-        variants: model.variants.map(function (v) { return { label: (v.label || '').trim() || 'Standard', price: parseInt(v.price, 10) || 0 }; }),
+        name: nameIn.value.trim(), category: catSel.value, type: typeSel.value,
+        state: typeSel.value === 'usa' ? 'venu-usa' : (condSel.value || 'neuf-scelle'),
+        condition: condSel.value, description: descIn.value,
+        variants: validVariants.map(function (v) { return { label: (v.label || '').trim(), price: parseInt(v.price, 10) || 0 }; }),
         photos: model.photos.slice(0, 4),
-        optional: { colors: colorsIn.value.split(',').map(function (c) { return c.trim(); }).filter(Boolean), ram: ramIn.value, batteryPct: batIn.value === '' ? null : Number(batIn.value), cosmetic: cosmeticIn.value, warranty: warIn.value, stockQty: stockIn.value === '' ? null : Number(stockIn.value) },
-        visible: visIn.checked, soldOut: soldIn.checked, isNew: newIn.checked
+        optional: {
+          colors: colorsIn.value.split(',').map(function (c) { return c.trim(); }).filter(Boolean),
+          ram: o.ram || '', batteryPct: bat, cosmetic: o.cosmetic || '', warranty: warIn.value.trim(),
+          stockQty: stockIn.value === '' ? null : Math.max(0, parseInt(stockIn.value, 10) || 0),
+          unlock: unlockIn.value.trim(), boxContents: boxIn.value.trim()
+        },
+        visible: visIn.checked, soldOut: soldIn.checked, isNew: newIn.checked, featured: featIn.checked
       };
       var req = isNew ? api('/products', { method: 'POST', body: body }) : api('/products/' + encodeURIComponent(model.id), { method: 'PUT', body: Object.assign({}, model, body) });
-      req.then(function () { toast('Enregistré'); CC.clear(wrap); loadProducts(function () { renderList(document.getElementById('p-list'), ''); }); })
+      req.then(function () { toast('Produit enregistré'); CC.clear(wrap); loadProducts(function () { renderList(document.getElementById('p-list'), document.getElementById('p-search').value, document.getElementById('p-type').value, document.getElementById('p-status').value); }); })
         .catch(function (e) { toast(e.message, true); save.disabled = false; });
     });
 
-    wrap.appendChild(form); wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    wrap.appendChild(form); refreshPreview(); wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function previewCard(p) {
+    var img = CC.el('img', { alt: p.name, src: (p.photos[0] && p.photos[0].src) || '/assets/brand/logo.svg', width: 400, height: 400 });
+    var t = typeOf(p);
+    var min = Math.min.apply(null, p.variants.map(function (v) { return v.price; }));
+    var max = Math.max.apply(null, p.variants.map(function (v) { return v.price; }));
+    return CC.el('div', { class: 'card' }, [
+      CC.el('div', { class: 'card-media' }, [img]),
+      CC.el('div', { class: 'card-body' }, [
+        CC.el('div', { class: 'badges' }, [CC.el('span', { class: 'badge ' + (t === 'usa' ? 'badge-usa' : 'badge-neuf'), text: t === 'usa' ? 'Venu USA' : 'Neuf scellé' })]),
+        CC.el('h3', { class: 'card-name', text: p.name }),
+        CC.el('p', { class: 'card-meta', text: [p.variants.map(function (v) { return v.label; }).join(' / '), condLabel(p.condition), (t === 'usa' && p.optional.batteryPct != null ? 'Batterie ' + p.optional.batteryPct + ' %' : '')].filter(Boolean).join(' · ') }),
+        CC.el('p', { class: 'card-price', text: CC.formatPrice(min) + (max > min ? ' et plus' : '') }),
+        CC.el('span', { class: 'btn btn-whatsapp btn-sm btn-block', text: 'Commander sur WhatsApp' })
+      ])
+    ]);
   }
 
   // ================= CATÉGORIES =================
   function renderCategories(main) {
     var list = CC.el('div', { class: 'admin-card', id: 'c-list' });
-    var addRow = CC.el('div', { class: 'toolbar' }, [
-      CC.el('input', { type: 'text', id: 'c-name', placeholder: 'Nom de la catégorie', class: 'input-pill grow' }),
+    var addRow = CC.el('div', { class: 'admin-toolbar' }, [
+      CC.el('input', { type: 'text', id: 'c-name', placeholder: 'Nom de la catégorie', class: 'grow' }),
       btn('+ Ajouter', function () { var inp = document.getElementById('c-name'); if (!inp.value.trim()) return; cache.categories.push({ id: '', name: inp.value.trim(), order: cache.categories.length, hidden: false }); inp.value = ''; renderCatList(list); })
     ]);
     main.appendChild(addRow); main.appendChild(list);
@@ -337,7 +406,7 @@
     CC.clear(list);
     cache.categories.sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
     cache.categories.forEach(function (c, i) {
-      var nameIn = CC.el('input', { type: 'text', value: c.name, 'aria-label': 'Nom', class: 'input-flex' });
+      var nameIn = CC.el('input', { type: 'text', value: c.name, 'aria-label': 'Nom', class: 'grow' });
       nameIn.addEventListener('input', function () { c.name = nameIn.value; });
       var hid = CC.el('input', { type: 'checkbox', checked: !!c.hidden, 'aria-label': 'Masquer' }); hid.addEventListener('change', function () { c.hidden = hid.checked; });
       var up = btn('↑', function () { if (i > 0) { var t = cache.categories[i - 1]; cache.categories[i - 1] = cache.categories[i]; cache.categories[i] = t; reorder(list); } });
@@ -356,15 +425,33 @@
 
   function renderSettingsForm(main, s) {
     CC.clear(main);
-    var form = CC.el('form', { class: 'admin-card' }, [CC.el('h2', { text: 'Réglages de la boutique' })]);
-    function f(label, key, type, ph) { var inp = CC.el(type === 'textarea' ? 'textarea' : 'input', { id: 's-' + key, name: key, type: type || 'text', value: s[key] == null ? '' : s[key], placeholder: ph || '' }); if (type === 'textarea') inp.textContent = s[key] || ''; return { inp: inp, wrap: CC.el('div', { class: 'field' }, [CC.el('label', { for: 's-' + key, text: label }), inp]) }; }
+    var form = CC.el('form', { class: 'admin-card admin-form' }, [CC.el('h2', { text: 'Réglages de la boutique' })]);
+    function f(label, key, type, ph, hint) {
+      var inp = CC.el(type === 'textarea' ? 'textarea' : 'input', { id: 's-' + key, name: key, type: type === 'textarea' ? undefined : (type || 'text'), placeholder: ph || '' });
+      if (type === 'textarea') { inp.value = s[key] == null ? '' : String(s[key]); } else { inp.value = s[key] == null ? '' : String(s[key]); }
+      var kids = [CC.el('label', { for: 's-' + key, text: label }), inp];
+      if (hint) kids.push(CC.el('p', { class: 'field-hint', text: hint }));
+      return { inp: inp, wrap: CC.el('div', { class: 'field' }, kids) };
+    }
     var fields = {};
     [
-      ['Nom', 'name', 'text'], ['Slogan', 'slogan', 'text'], ['WhatsApp (numéro international sans +)', 'whatsapp', 'text'],
-      ['Affichage WhatsApp', 'whatsappDisplay', 'text'], ['E-mail', 'email', 'email'], ['Ville', 'city', 'text'],
-      ['Zones de livraison', 'deliveryZones', 'textarea'], ['Tarifs de livraison', 'deliveryRates', 'textarea'],
-      ['Paiement (vide = masqué)', 'payment', 'textarea'], ['Règles du troc', 'trocRules', 'textarea'], ['Texte d’accueil', 'homeText', 'textarea']
-    ].forEach(function (def) { var x = f(def[0], def[1], def[2]); fields[def[1]] = x.inp; form.appendChild(x.wrap); });
+      ['Nom de la boutique', 'name', 'text'],
+      ['Slogan / accroche', 'slogan', 'text'],
+      ['Texte d’accueil', 'homeText', 'textarea'],
+      ['WhatsApp (numéro international sans +)', 'whatsapp', 'text', '2290163820954'],
+      ['Affichage WhatsApp', 'whatsappDisplay', 'text', '01 63 82 09 54 (+229)'],
+      ['E-mail', 'email', 'email'],
+      ['Ville', 'city', 'text', 'Parakou (Bénin)'],
+      ['Repère / quartier', 'landmark', 'text', '[À COMPLÉTER]', 'Affiché dans Contact et le pied de page.'],
+      ['Horaires', 'hours', 'text', '[À COMPLÉTER]', 'Ex. Lun–Sam 8h–19h.'],
+      ['Zones de livraison', 'deliveryZones', 'textarea'],
+      ['Tarifs de livraison', 'deliveryRates', 'textarea'],
+      ['Moyens de paiement', 'paymentMethods', 'textarea', '', 'Affiché sur le site (Contact, FAQ, réassurance).'],
+      ['Garantie', 'guarantee', 'textarea', '', 'Durée et conditions de garantie affichées sur le site.'],
+      ['Texte de réassurance', 'reassurance', 'textarea', '', 'Court texte de confiance affiché si besoin.'],
+      ['Règles du troc', 'trocRules', 'textarea'],
+      ['Texte paiement (ancien, optionnel)', 'payment', 'textarea', '', 'Compatibilité ancienne version.']
+    ].forEach(function (def) { var x = f(def[0], def[1], def[2], def[3], def[4]); fields[def[1]] = x.inp; form.appendChild(x.wrap); });
 
     var logoPrev = CC.el('img', { src: s.logoUrl || '/assets/brand/logo.svg', alt: '', width: 56, height: 56 });
     var logoIn = CC.el('input', { type: 'file', accept: 'image/*', 'aria-label': 'Remplacer le logo' });
