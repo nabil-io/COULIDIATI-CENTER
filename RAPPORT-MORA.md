@@ -110,3 +110,16 @@ Sur demande : **front-end rendu plus abouti**, structure/contenu/routes/backend 
 6. **Infos non fournies** restent **vides** : couleurs, batterie, garantie, stock, RAM, **tarifs livraison**, **paiement**, **stockage Galaxy A57**. Garantie 24 mois vue sur boîtes Samsung **non affichée** (non confirmée). Numéro WhatsApp « à confirmer ». **Occasion locale / Accessoires** vides. Troc **évaluation par la boutique**.
 7. **Non fait** : déploiement production réel, paiement en ligne, panier, multi-langue, carte, compte client, connexion externe. **`npx netlify dev`** documenté, non exécuté ici (CLI Netlify non installé / install >200 Mo non demandé). Auto-test fourni + serveur dev local `node tools/dev-server.js`.
 8. **Notifications « rendu visuel incertain »** : non bloquantes ; à valider par le vendeur.
+## 9. Déploiement PRODUCTION (Netlify) — site hébergé
+
+- **Site Netlify** coulidiati-center (id 57090608-318a-4e6f-8cc7-025228195b14, ex-creative-souffle-87acf9, **renommé**, même site, **aucune donnée perdue**, Netlify Blobs intacts), dépôt 
+abil-io/COULIDIATI-CENTER, branche main.
+- **URL production : https://coulidiati-center.netlify.app** · admin /gestion-k7m4x9q2. Deploy 
+eady, **6 fonctions**, 5 redirects, 3 en-têtes. Build vide, publish ., functions 
+etlify/functions. 
+px netlify dev local.
+- **sso_login désactivé** → site public (conforme cahier) ; **SSO Netlify** n’empêche plus l’accès. Dépôt reste public (aucun secret commité).
+- **Netlify Blobs corrigé** : environnement non auto-injecté → siteID (SITE_ID) + 	oken, **NETLIFY_BLOBS_TOKEN stocké dans l’environnement Netlify** (PAS dans le dépôt), repli NETLIFY_FUNCTIONS_TOKEN. Catalogue seedé + persistant. 
+- **Sécurité des accès** : token Netlify 
+fp_… **non stocké/non loggé/non commite** ; **révoquer** le token collé + préférer un **token dédié** pour NETLIFY_BLOBS_TOKEN. gitleaks/osv-scanner recommandés. Production effectuée **sur confirmation explicite**. 
+- **Vérifié en prod** : /api/catalog 200 (10), /produit/id OG 200, admin noindex 200, CSP + X-Frame-Options, 0 donnée perdue. Fonction debug temporaire **retirée**.
