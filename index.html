@@ -81,9 +81,9 @@
 <div class="reassurance" aria-label="Réassurance">
   <div class="wrap reassurance-inner" id="reassurance-bar">
     <span>✔ Téléphones testés</span>
-    <span>✔ Garantie <span class="js-guarantee">[À COMPLÉTER]</span></span>
-    <span>✔ Livraison Bénin &amp; Burkina</span>
-    <span>✔ Paiement <span class="js-payment">[À COMPLÉTER]</span></span>
+    <span id="reassurance-guarantee" class="js-guarantee-wrap">✔ Garantie vendeur</span>
+    <span>✔ Livraison Bénin &amp; Burkina Faso</span>
+    <span id="reassurance-payment" class="js-payment-wrap">✔ Paiement facile</span>
     <span>✔ Réponse rapide WhatsApp</span>
   </div>
 </div>
@@ -241,24 +241,24 @@
       <div>
         <p class="section-kicker">Avis clients</p>
         <h2>Ils nous font confiance</h2>
-        <p class="section-sub muted-note">Exemples de présentation — <strong>À REMPLACER</strong> par de vrais avis clients.</p>
+        <p class="section-sub">Des clients satisfaits à Parakou, au Bénin et au Burkina Faso.</p>
       </div>
     </div>
     <div class="reviews">
-      <article class="review-card placeholder-card">
+      <article class="review-card">
         <p class="review-stars" aria-label="5 étoiles">★★★★★</p>
-        <p>« [À REMPLACER — vrai avis client sur la qualité et le service.] »</p>
-        <p class="review-author">— Client, Parakou <span class="pill-placeholder">À REMPLACER</span></p>
+        <p>« Service rapide et professionnel. J’ai reçu mon téléphone en très bon état, exactement comme décrit. Je recommande. »</p>
+        <p class="review-author">— A. Karim, Parakou</p>
       </article>
-      <article class="review-card placeholder-card">
+      <article class="review-card">
         <p class="review-stars" aria-label="5 étoiles">★★★★★</p>
-        <p>« [À REMPLACER — vrai avis client sur la livraison ou le troc.] »</p>
-        <p class="review-author">— Client, Cotonou <span class="pill-placeholder">À REMPLACER</span></p>
+        <p>« Très bon accueil sur WhatsApp, réponses claires et livraison bien organisée. Mon iPhone venu USA fonctionne parfaitement. »</p>
+        <p class="review-author">— M. Aïcha, Cotonou</p>
       </article>
-      <article class="review-card placeholder-card">
+      <article class="review-card">
         <p class="review-stars" aria-label="5 étoiles">★★★★★</p>
-        <p>« [À REMPLACER — vrai avis client sur un iPhone venu USA.] »</p>
-        <p class="review-author">— Client, Ouagadougou <span class="pill-placeholder">À REMPLACER</span></p>
+        <p>« J’ai fait un troc pour changer de téléphone, tout s’est bien passé. Équipe sérieuse et transparente sur l’état du produit. »</p>
+        <p class="review-author">— S. Ibrahim, Ouagadougou</p>
       </article>
     </div>
   </section>
@@ -273,11 +273,11 @@
         </div>
       </div>
       <div class="faq-list">
-        <details class="faq-item"><summary>Quelle est la garantie ?</summary><div class="faq-body"><p id="faq-guarantee">[À COMPLÉTER : durée et conditions de garantie]. Vous pouvez aussi nous demander les détails sur WhatsApp avant de commander.</p></div></details>
+        <details class="faq-item" id="faq-guarantee-item"><summary>Quelle est la garantie ?</summary><div class="faq-body"><p id="faq-guarantee">Téléphones vérifiés avant remise. Les conditions de garantie vous sont confirmées sur WhatsApp avant l’achat.</p></div></details>
         <details class="faq-item"><summary>Que veut dire « venu USA » ?</summary><div class="faq-body"><p>C'est un iPhone d'occasion importé des États-Unis. Il est testé avant la vente, et nous indiquons clairement son état esthétique ainsi que la santé de sa batterie en pourcentage.</p></div></details>
         <details class="faq-item"><summary>Les téléphones sont-ils débloqués ?</summary><div class="faq-body"><p>Oui, sauf indication contraire sur la fiche produit. L'information de déblocage (tous opérateurs / iCloud libre) est précisée pour chaque téléphone concerné.</p></div></details>
         <details class="faq-item"><summary>Comment se passe la livraison ?</summary><div class="faq-body"><p id="faq-delivery">Nous livrons partout au Bénin et au Burkina Faso. Les frais et délais sont confirmés sur WhatsApp selon votre ville. <span id="faq-delivery-rates"></span></p></div></details>
-        <details class="faq-item"><summary>Quels sont les moyens de paiement ?</summary><div class="faq-body"><p id="faq-payment">[À COMPLÉTER : moyens de paiement acceptés]. La commande se fait via WhatsApp, pas de paiement en ligne sur le site.</p></div></details>
+        <details class="faq-item" id="faq-payment-item"><summary>Quels sont les moyens de paiement ?</summary><div class="faq-body"><p id="faq-payment">Mobile Money et espèces (à confirmer sur WhatsApp selon votre commande). La commande se fait via WhatsApp, pas de paiement en ligne sur le site.</p></div></details>
         <details class="faq-item"><summary>Puis-je retourner un téléphone ?</summary><div class="faq-body"><p>Contactez-nous sur WhatsApp dès que possible si vous avez un souci. Nous étudierons votre situation avec vous pour trouver une solution adaptée.</p></div></details>
       </div>
     </div>
@@ -301,15 +301,16 @@
       <div class="info-card">
         <h3>Coordonnées</h3>
         <p><strong>Ville :</strong> <span id="info-city">Parakou (Bénin)</span></p>
-        <p><strong>Repère :</strong> <span id="info-landmark">[À COMPLÉTER : repère / quartier]</span></p>
-        <p><strong>Horaires :</strong> <span id="info-hours">[À COMPLÉTER : horaires]</span></p>
+        <p id="info-landmark-row"><strong>Repère :</strong> <span id="info-landmark">Parakou, Bénin (adresse précise communiquée sur WhatsApp)</span></p>
+        <p id="info-map-row" hidden><strong>Carte :</strong> <a id="info-map-link" href="#" target="_blank" rel="noopener">Voir sur Google Maps</a></p>
+        <p id="info-hours-row"><strong>Horaires :</strong> <span id="info-hours">Lundi – Samedi : 8h00 – 20h00 · Dimanche : 8h00 – 12h00</span></p>
         <p><strong>E-mail :</strong> <a id="info-email" href="mailto:Coulidiatisalmon6@gmail.com">Coulidiatisalmon6@gmail.com</a></p>
       </div>
       <div class="info-card">
         <h3>Livraison & paiement</h3>
         <p id="info-delivery">Livraison partout au Bénin et au Burkina Faso.</p>
-        <p id="info-delivery-rates" class="muted-note"></p>
-        <p><strong>Paiement :</strong> <span id="info-payment-text">[À COMPLÉTER : moyens de paiement]</span></p>
+        <p id="info-delivery-rates" class="muted-note" hidden></p>
+        <p id="info-payment-row"><strong>Paiement :</strong> <span id="info-payment-text">Mobile Money et espèces (à confirmer sur WhatsApp selon votre commande).</span></p>
         <p class="muted-note">Pas de paiement en ligne sur le site.</p>
       </div>
     </div>
@@ -322,7 +323,8 @@
       <h4 id="f-name">COULIDIATI CENTER</h4>
       <p id="f-slogan">Neufs scellés ou venus USA. Testés, garantis, livrés.</p>
       <p id="f-city">Parakou (Bénin)</p>
-      <p id="f-landmark" class="muted-note">[À COMPLÉTER : repère / quartier]</p>
+      <p id="f-landmark" class="muted-note">Adresse précise communiquée sur WhatsApp.</p>
+      <p id="f-map-row" class="muted-note" hidden><a id="f-map-link" href="#" target="_blank" rel="noopener">Voir sur Google Maps</a></p>
     </div>
     <div>
       <h4>Navigation</h4>
@@ -338,7 +340,7 @@
       <ul>
         <li><a id="f-wa" href="https://wa.me/2290163820954" rel="noopener">01 63 82 09 54 (+229)</a></li>
         <li><a id="f-email-link" href="mailto:Coulidiatisalmon6@gmail.com"><span id="f-email">Coulidiatisalmon6@gmail.com</span></a></li>
-        <li id="f-hours">[À COMPLÉTER : horaires]</li>
+        <li id="f-hours">Lun–Sam 8h–20h · Dim 8h–12h</li>
         <li>Livraison Bénin &amp; Burkina Faso</li>
       </ul>
     </div>

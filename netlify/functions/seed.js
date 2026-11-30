@@ -15,18 +15,25 @@ const SETTINGS = {
   whatsappDisplay: '01 63 82 09 54 (+229)',
   email: 'Coulidiatisalmon6@gmail.com',
   city: 'Parakou (Bénin)',
-  landmark: '[À COMPLÉTER : repère / quartier]', // repère/quartier, éditable en admin
-  hours: '[À COMPLÉTER : horaires]', // éditable en admin
+  landmark: 'Parakou, Bénin (adresse précise communiquée sur WhatsApp)',
+  showLandmark: true,
+  mapUrl: '',
+  showMap: false,
+  hours: 'Lundi – Samedi : 8h00 – 20h00 · Dimanche : 8h00 – 12h00',
+  showHours: true,
   deliveryZones: 'Livraison partout au Bénin et au Burkina Faso.',
-  deliveryRates: '', // tarifs non communiqués : champ libre
+  deliveryRates: '',
+  showDeliveryRates: false,
   payment: '', // rétrocompat
-  paymentMethods: '[À COMPLÉTER : moyens de paiement]', // éditable en admin
-  guarantee: '[À COMPLÉTER : garantie]', // éditable en admin
-  reassurance: 'Téléphones testés · Garantie [À COMPLÉTER] · Livraison Bénin & Burkina · Paiement [À COMPLÉTER] · Réponse rapide WhatsApp',
+  paymentMethods: 'Mobile Money et espèces (à confirmer sur WhatsApp selon votre commande).',
+  showPaymentMethods: true,
+  guarantee: 'Téléphones vérifiés avant remise. Garantie vendeur selon le modèle — les conditions exactes vous sont confirmées sur WhatsApp avant l’achat.',
+  showGuarantee: true,
+  reassurance: 'Téléphones testés · Garantie vendeur · Livraison Bénin & Burkina Faso · Réponse rapide WhatsApp',
   trocRules:
-    "Vous nous envoyez votre téléphone, nous l'estimons, puis vous complétez la différence pour obtenir le modèle souhaité.",
+    "Vous nous envoyez les informations de votre téléphone, nous l'estimons, puis vous complétez la différence pour obtenir le modèle souhaité.",
   homeText:
-    'COULIDIATI CENTER, votre boutique de téléphones à Parakou. Neufs scellés, iPhone venus USA, et troc. Commandez directement sur WhatsApp.',
+    'Votre boutique de téléphones à Parakou. Des modèles neufs scellés et des iPhone venus USA soigneusement vérifiés, avec livraison au Bénin et au Burkina Faso. Commandez simplement sur WhatsApp.',
   currency: 'FCFA',
 };
 

@@ -311,9 +311,11 @@ exports.handler = async (event) => {
       if (guard) return guard;
       const body = parseBody(event);
       if (!body) return err(400, 'JSON invalide');
-      const allowed = ['name', 'slogan', 'logoUrl', 'whatsapp', 'whatsappDisplay', 'email', 'city', 'landmark', 'hours', 'deliveryZones', 'deliveryRates', 'payment', 'paymentMethods', 'guarantee', 'reassurance', 'trocRules', 'homeText', 'currency'];
+      const textKeys = ['name','slogan','logoUrl','whatsapp','whatsappDisplay','email','city','landmark','mapUrl','hours','deliveryZones','deliveryRates','payment','paymentMethods','guarantee','reassurance','trocRules','homeText','currency'];
+      const boolKeys = ['showLandmark','showMap','showHours','showDeliveryRates','showPaymentMethods','showGuarantee'];
       const patch = {};
-      for (const k of allowed) if (body[k] != null) patch[k] = clampStr(body[k], ['homeText','trocRules','deliveryZones','deliveryRates','payment','paymentMethods','guarantee','reassurance'].includes(k) ? 4000 : 300);
+      for (const k of textKeys) if (body[k] != null) patch[k] = clampStr(body[k], ['homeText','trocRules','deliveryZones','deliveryRates','payment','paymentMethods','guarantee','reassurance','mapUrl'].includes(k) ? 4000 : 300);
+      for (const k of boolKeys) if (body[k] != null) patch[k] = !!body[k];
       const res = await store.updateCatalog((c) => { c.settings = Object.assign({}, c.settings, patch); return c; });
       if (!res.ok) return err(409, 'conflit de version, réessayez');
       return json(200, { ok: true, settings: res.catalog.settings, version: res.catalog.version });

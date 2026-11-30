@@ -397,6 +397,8 @@ input,select,textarea{font:inherit}
 .check-row{display:flex;flex-wrap:wrap;gap:16px 24px;padding:8px 0}
 .check-row label{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;font-weight:500;cursor:pointer}
 .check-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}
+.single-check{display:flex!important;align-items:flex-start;gap:10px;font-size:.92rem;font-weight:500}
+.settings-group-title{font-size:1rem;margin:20px 0 8px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink)}
 .variant-editor{display:flex;flex-direction:column;gap:8px}
 .variant-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .variant-row input{min-height:44px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px}

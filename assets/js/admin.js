@@ -434,24 +434,48 @@
       return { inp: inp, wrap: CC.el('div', { class: 'field' }, kids) };
     }
     var fields = {};
+    function addToggle(key, label, hint) {
+      var inp = CC.el('input', { type: 'checkbox', id: 's-' + key, name: key });
+      inp.checked = s[key] !== false;
+      var kids = [CC.el('label', { class: 'check-row single-check' }, [inp, document.createTextNode(' ' + label)])];
+      if (hint) kids.push(CC.el('p', { class: 'field-hint', text: hint }));
+      var wrap = CC.el('div', { class: 'field' }, kids);
+      fields[key] = inp; form.appendChild(wrap); return inp;
+    }
+
     [
       ['Nom de la boutique', 'name', 'text'],
       ['Slogan / accroche', 'slogan', 'text'],
-      ['Texte d’accueil', 'homeText', 'textarea'],
+      ['Texte d’accueil', 'homeText', 'textarea']
+    ].forEach(function (def) { var x = f(def[0], def[1], def[2], def[3], def[4]); fields[def[1]] = x.inp; form.appendChild(x.wrap); });
+
+    form.appendChild(CC.el('h3', { class: 'settings-group-title', text: 'Contact' }));
+    [
       ['WhatsApp (numéro international sans +)', 'whatsapp', 'text', '2290163820954'],
       ['Affichage WhatsApp', 'whatsappDisplay', 'text', '01 63 82 09 54 (+229)'],
       ['E-mail', 'email', 'email'],
-      ['Ville', 'city', 'text', 'Parakou (Bénin)'],
-      ['Repère / quartier', 'landmark', 'text', '[À COMPLÉTER]', 'Affiché dans Contact et le pied de page.'],
-      ['Horaires', 'hours', 'text', '[À COMPLÉTER]', 'Ex. Lun–Sam 8h–19h.'],
-      ['Zones de livraison', 'deliveryZones', 'textarea'],
-      ['Tarifs de livraison', 'deliveryRates', 'textarea'],
-      ['Moyens de paiement', 'paymentMethods', 'textarea', '', 'Affiché sur le site (Contact, FAQ, réassurance).'],
-      ['Garantie', 'guarantee', 'textarea', '', 'Durée et conditions de garantie affichées sur le site.'],
-      ['Texte de réassurance', 'reassurance', 'textarea', '', 'Court texte de confiance affiché si besoin.'],
-      ['Règles du troc', 'trocRules', 'textarea'],
-      ['Texte paiement (ancien, optionnel)', 'payment', 'textarea', '', 'Compatibilité ancienne version.']
+      ['Ville', 'city', 'text', 'Parakou (Bénin)']
     ].forEach(function (def) { var x = f(def[0], def[1], def[2], def[3], def[4]); fields[def[1]] = x.inp; form.appendChild(x.wrap); });
+
+    form.appendChild(CC.el('h3', { class: 'settings-group-title', text: 'Repère & horaires' }));
+    addToggle('showLandmark', 'Afficher le repère / quartier sur le site');
+    [['Repère / quartier', 'landmark', 'text', 'Ex. Quartier Zongo, près du marché Arzèkè', 'Adresse ou repère affiché dans Contact et le pied de page.']].forEach(function (def) { var x = f(def[0], def[1], def[2], def[3], def[4]); fields[def[1]] = x.inp; form.appendChild(x.wrap); });
+    addToggle('showMap', 'Afficher un lien Google Maps', 'Activez uniquement si vous avez un lien Google Maps valide.');
+    [['Lien Google Maps', 'mapUrl', 'text', 'https://maps.google.com/...', 'Collez ici le lien de partage Google Maps.']].forEach(function (def) { var x = f(def[0], def[1], def[2], def[3], def[4]); fields[def[1]] = x.inp; form.appendChild(x.wrap); });
+    addToggle('showHours', 'Afficher les horaires');
+    [['Horaires', 'hours', 'text', 'Lundi – Samedi : 8h00 – 20h00 · Dimanche : 8h00 – 12h00']].forEach(function (def) { var x = f(def[0], def[1], def[2], def[3], def[4]); fields[def[1]] = x.inp; form.appendChild(x.wrap); });
+
+    form.appendChild(CC.el('h3', { class: 'settings-group-title', text: 'Livraison & paiement' }));
+    [['Zones de livraison', 'deliveryZones', 'textarea'], ['Tarifs de livraison', 'deliveryRates', 'textarea', '', 'Laissez vide si vous confirmez les tarifs sur WhatsApp.']].forEach(function (def) { var x = f(def[0], def[1], def[2], def[3], def[4]); fields[def[1]] = x.inp; form.appendChild(x.wrap); });
+    addToggle('showDeliveryRates', 'Afficher les tarifs de livraison sur le site', 'Désactivez si vous préférez confirmer les tarifs uniquement sur WhatsApp.');
+    addToggle('showPaymentMethods', 'Afficher les moyens de paiement');
+    [['Moyens de paiement', 'paymentMethods', 'textarea', '', 'Ex. Mobile Money, espèces, virement — confirmé sur WhatsApp.']].forEach(function (def) { var x = f(def[0], def[1], def[2], def[3], def[4]); fields[def[1]] = x.inp; form.appendChild(x.wrap); });
+
+    form.appendChild(CC.el('h3', { class: 'settings-group-title', text: 'Confiance & troc' }));
+    addToggle('showGuarantee', 'Afficher la garantie sur le site');
+    [['Garantie', 'guarantee', 'textarea', '', 'Conditions de garantie affichées sur le site et en FAQ.']].forEach(function (def) { var x = f(def[0], def[1], def[2], def[3], def[4]); fields[def[1]] = x.inp; form.appendChild(x.wrap); });
+    [['Texte de réassurance', 'reassurance', 'textarea', '', 'Court texte de confiance (optionnel).'],
+     ['Règles du troc', 'trocRules', 'textarea']].forEach(function (def) { var x = f(def[0], def[1], def[2], def[3], def[4]); fields[def[1]] = x.inp; form.appendChild(x.wrap); });
 
     var logoPrev = CC.el('img', { src: s.logoUrl || '/assets/brand/logo.svg', alt: '', width: 56, height: 56 });
     var logoIn = CC.el('input', { type: 'file', accept: 'image/*', 'aria-label': 'Remplacer le logo' });
@@ -465,7 +489,10 @@
     form.addEventListener('submit', function (ev) {
       ev.preventDefault(); save.disabled = true;
       var patch = {};
-      Object.keys(fields).forEach(function (k) { patch[k] = fields[k].value; });
+      Object.keys(fields).forEach(function (k) {
+        var inp = fields[k];
+        patch[k] = inp.type === 'checkbox' ? !!inp.checked : inp.value;
+      });
       api('/settings', { method: 'PUT', body: patch }).then(function () { toast('Réglages enregistrés'); }).catch(function (e) { toast(e.message, true); }).then(function () { save.disabled = false; });
     });
     main.appendChild(form);

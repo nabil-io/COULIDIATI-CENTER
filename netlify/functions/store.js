@@ -84,6 +84,24 @@ async function loadCatalog() {
   // garantir les champs minimaux + migration douce (aucune donnée perdue)
   raw.settings = Object.assign({}, seed.SETTINGS, raw.settings || {});
   if (!raw.settings.paymentMethods && raw.settings.payment) raw.settings.paymentMethods = raw.settings.payment;
+  // migrer anciens placeholders "À COMPLÉTER" vers valeurs pro par défaut
+  const oldPlaceholders = {
+    landmark: '[À COMPLÉTER : repère / quartier]',
+    hours: '[À COMPLÉTER : horaires]',
+    paymentMethods: '[À COMPLÉTER : moyens de paiement]',
+    guarantee: '[À COMPLÉTER : garantie]',
+  };
+  for (const k of Object.keys(oldPlaceholders)) {
+    if (raw.settings[k] === oldPlaceholders[k]) raw.settings[k] = seed.SETTINGS[k];
+  }
+  if (typeof raw.settings.reassurance === 'string' && raw.settings.reassurance.indexOf('[À COMPLÉTER]') !== -1) {
+    raw.settings.reassurance = seed.SETTINGS.reassurance;
+  }
+  // booléens d'affichage: défaut true si absent
+  ['showLandmark','showMap','showHours','showDeliveryRates','showPaymentMethods','showGuarantee'].forEach(function (k) {
+    if (typeof raw.settings[k] !== 'boolean') raw.settings[k] = seed.SETTINGS[k] !== undefined ? !!seed.SETTINGS[k] : true;
+  });
+  if (!raw.settings.mapUrl) raw.settings.mapUrl = '';
   raw.categories = Array.isArray(raw.categories) ? raw.categories : seed.CATEGORIES.slice();
   raw.products = Array.isArray(raw.products) ? raw.products.map(normalizeProduct) : [];
   raw.version = typeof raw.version === 'number' ? raw.version : 0;

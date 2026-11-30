@@ -173,21 +173,49 @@
 
     setText('info-city', s.city || 'Parakou (Bénin)');
     setText('f-city', s.city || 'Parakou (Bénin)');
-    setText('info-landmark', s.landmark || '[À COMPLÉTER : repère / quartier]');
-    setText('f-landmark', s.landmark || '[À COMPLÉTER : repère / quartier]');
-    setText('info-hours', s.hours || '[À COMPLÉTER : horaires]');
-    setText('f-hours', s.hours || '[À COMPLÉTER : horaires]');
+    // repère / carte
+    var showLandmark = s.showLandmark !== false;
+    var landmark = s.landmark || 'Parakou, Bénin (adresse précise communiquée sur WhatsApp)';
+    setText('info-landmark', landmark);
+    setText('f-landmark', landmark);
+    var landmarkRow = document.getElementById('info-landmark-row'); if (landmarkRow) landmarkRow.hidden = !showLandmark;
+    var fLandmark = document.getElementById('f-landmark'); if (fLandmark) fLandmark.hidden = !showLandmark;
+    var mapUrl = (s.mapUrl || '').trim();
+    var showMap = !!s.showMap && /^https?:\/\//i.test(mapUrl);
+    var mapRow = document.getElementById('info-map-row'); if (mapRow) mapRow.hidden = !showMap;
+    var fMapRow = document.getElementById('f-map-row'); if (fMapRow) fMapRow.hidden = !showMap;
+    var mapLink = document.getElementById('info-map-link'); if (mapLink) mapLink.href = showMap ? mapUrl : '#';
+    var fMapLink = document.getElementById('f-map-link'); if (fMapLink) fMapLink.href = showMap ? mapUrl : '#';
+
+    // horaires
+    var showHours = s.showHours !== false;
+    var hours = s.hours || 'Lundi – Samedi : 8h00 – 20h00 · Dimanche : 8h00 – 12h00';
+    setText('info-hours', hours);
+    setText('f-hours', hours);
+    var hoursRow = document.getElementById('info-hours-row'); if (hoursRow) hoursRow.hidden = !showHours;
+    var fHours = document.getElementById('f-hours'); if (fHours) fHours.hidden = !showHours;
+
     setText('info-delivery', s.deliveryZones || 'Livraison partout au Bénin et au Burkina Faso.');
     var rates = s.deliveryRates || '';
-    setText('info-delivery-rates', rates);
-    setText('faq-delivery-rates', rates ? ('Tarifs : ' + rates) : '');
-    var pay = s.paymentMethods || s.payment || '[À COMPLÉTER : moyens de paiement]';
+    var showRates = !!s.showDeliveryRates && !!rates.trim();
+    var ratesEl = document.getElementById('info-delivery-rates'); if (ratesEl) { ratesEl.textContent = rates; ratesEl.hidden = !showRates; }
+    setText('faq-delivery-rates', showRates ? ('Tarifs : ' + rates) : '');
+
+    // paiement
+    var showPay = s.showPaymentMethods !== false;
+    var pay = s.paymentMethods || s.payment || 'Mobile Money et espèces (à confirmer sur WhatsApp selon votre commande).';
+    var payRow = document.getElementById('info-payment-row'); if (payRow) payRow.hidden = !showPay;
     setText('info-payment-text', pay);
+    var faqPayItem = document.getElementById('faq-payment-item'); if (faqPayItem) faqPayItem.hidden = !showPay;
     setText('faq-payment', pay + '. La commande se fait via WhatsApp, pas de paiement en ligne sur le site.');
-    var guar = s.guarantee || '[À COMPLÉTER : garantie]';
-    setText('faq-guarantee', guar + '. Vous pouvez aussi nous demander les détails sur WhatsApp avant de commander.');
-    Array.prototype.forEach.call(document.querySelectorAll('.js-guarantee'), function (el) { el.textContent = guar; });
-    Array.prototype.forEach.call(document.querySelectorAll('.js-payment'), function (el) { el.textContent = pay; });
+    var payWrap = document.getElementById('reassurance-payment'); if (payWrap) payWrap.hidden = !showPay;
+
+    // garantie
+    var showGuar = s.showGuarantee !== false;
+    var guar = s.guarantee || 'Téléphones vérifiés avant remise. Garantie vendeur selon le modèle — les conditions exactes vous sont confirmées sur WhatsApp avant l’achat.';
+    setText('faq-guarantee', guar + ' Vous pouvez aussi nous demander les détails sur WhatsApp avant de commander.');
+    var faqGuarItem = document.getElementById('faq-guarantee-item'); if (faqGuarItem) faqGuarItem.hidden = !showGuar;
+    var guarWrap = document.getElementById('reassurance-guarantee'); if (guarWrap) guarWrap.hidden = !showGuar;
 
     setText('f-name', s.name || 'COULIDIATI CENTER');
     setText('f-slogan', s.slogan || '');
