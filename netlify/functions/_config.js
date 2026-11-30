@@ -20,7 +20,7 @@ module.exports = {
   // Hachage scrypt du mot de passe admin. VIDE par défaut : rien n'est
   // pré-rempli, aucun mot de passe par défaut n'existe. Rempli par
   // tools/make-hash.js. Tant qu'il est vide, la connexion admin est refusée.
-  ADMIN_CODE_HASH: 'scrypt$16384$8$1$TXsxfb4jOCVUUM3H4CtbXw==$cD4tv5IbKKUrGqAZz6PMnAR1WJEscB4zK7K2z2O+Kd53nqhXl3oUwW641QjPVzNCRA8xMW/Eum0oAjtmL5ka/w==',
+  ADMIN_CODE_HASH: 'scrypt$16384$8$1$FWIweMFZh0fM0vfjvF/FZw==$4fN3i9DW6nN8kHUmnRm0nCLK4qtOwqW3UKvs3pDCuHHVcApOMAweGafpQom8ob0T/a5CfNncl/GB9dTst44ggA==',
 
   // Nom du store Netlify Blobs.
   BLOBS_STORE_NAME: 'coulidiati-center',
