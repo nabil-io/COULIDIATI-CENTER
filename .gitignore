@@ -1,0 +1,11 @@
+node_modules/
+.netlify/
+*.log
+.DS_Store
+Thumbs.db
+# ne JAMAIS committer de secrets
+.env
+.env.*
+!.env.example
+# sauvegardes locales
+*.bak

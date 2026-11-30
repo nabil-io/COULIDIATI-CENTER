@@ -1,0 +1,31 @@
+# COULIDIATI CENTER
+
+> Boutique de téléphones à Parakou (Bénin). Téléphones neufs scellés, iPhone d'occasion « Venus USA », troc. Commande sur WhatsApp. Site en français, mobile d'abord. Aucun service tiers, aucune donnée externe.
+
+## Informations
+- Nom : COULIDIATI CENTER
+- Ville : Parakou (Bénin). Jamais de carte ni d'itinéraire.
+- Slogan (provisoire, modifiable) : Vos téléphones, neufs ou venus USA, au meilleur prix
+- WhatsApp / téléphone : +229 01 63 82 09 54 (https://wa.me/2290163820954)
+- E-mail : Coulidiatisalmon6@gmail.com
+- Devise : FCFA (format « 250 000 FCFA »)
+- Langue : français
+- Livraison : partout au Bénin et au Burkina Faso. Tarifs communiqués par la boutique.
+- Paiement : indiqué par la boutique si renseigné. Pas de paiement en ligne dans cette version.
+- Commande : via WhatsApp avec message prérempli. Pas de panier.
+
+## Catalogue
+- Catégories : Neufs scellés, Venus USA, (Occasion locale, Accessoires si renseignées). Catégories vides masquées.
+- Modèle produit : nom, catégorie, état (neuf scellé / venu USA / occasion locale / autre), variantes (stockage + prix), description, photos (1 à 4), champs facultatifs (couleurs, RAM, batterie %, état esthétique, garantie, quantité en stock) affichés seulement s'ils sont remplis, visible/masqué, épuisé, nouvel arrivage.
+- Page produit : /produit/<identifiant> (Open Graph, partageable).
+
+## Troc
+- Page : /troc/. Le client envoie son téléphone, la boutique l'estime, le client complète la différence pour obtenir le modèle voulu. Formulaire (modèle, stockage, batterie, état, défauts, modèle souhaité, jusqu'à 5 photos) envoyé sur WhatsApp (partage natif + repli). Photos client non stockées.
+
+## API publique
+- GET /api/catalog : réglages, catégories, produits visibles.
+- GET /api/img/:id : image uploadée.
+- GET /produit/:id : page produit + Open Graph.
+
+## Données
+- Aucune information non fournie n'est inventée (couleurs, batterie, garantie, stock, RAM restent vides).

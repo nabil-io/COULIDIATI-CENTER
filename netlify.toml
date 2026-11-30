@@ -1,0 +1,69 @@
+# ============================================================
+# COULIDIATI CENTER — Netlify
+# Site + admin en HTML/CSS/JS pur. Aucun service externe.
+# Commande de build vide, dossier de publication ".".
+# ============================================================
+
+[build]
+  command = ""
+  publish = "."
+  functions = "netlify/functions"
+
+# ---- fonctions ----
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# ---- espace admin : chemin non devinable, noindex, aucun lien public ----
+# (le dossier gestion-k7m4x9q2 n'apparaît ni dans le sitemap ni robots.txt)
+[[redirects]]
+  from = "/gestion-k7m4x9q2"
+  to = "/gestion-k7m4x9q2/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/gestion-k7m4x9q2/"
+  to = "/gestion-k7m4x9q2/index.html"
+  status = 200
+
+# ---- API ----
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api"
+  status = 200
+
+# ---- page produit partageable + Open Graph ----
+[[redirects]]
+  from = "/produit/:id"
+  to = "/.netlify/functions/og"
+  status = 200
+
+# ---- SPA produit (route directe) ----
+[[redirects]]
+  from = "/troc"
+  to = "/troc/index.html"
+  status = 200
+
+# ---- en-têtes de sécurité (aucun domaine externe) ----
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+
+# admin : noindex
+[[headers]]
+  for = "/gestion-k7m4x9q2/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+# titre/pages admin sans indexation + pas de cache API
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"

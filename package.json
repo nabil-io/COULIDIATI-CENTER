@@ -1,0 +1,13 @@
+{
+  "name": "coulidiati-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "COULIDIATI CENTER — boutique de téléphones en ligne + espace admin. HTML/CSS/JS pur, Netlify Functions + Netlify Blobs.",
+  "scripts": {
+    "dev": "netlify dev",
+    "test": "node tools/selftest.js"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.0.0"
+  }
+}

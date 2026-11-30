@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Espace administrateur : jamais indexé, chemin non devinable
+Disallow: /gestion-k7m4x9q2
+Disallow: /api/
+
+Sitemap: /sitemap.xml
