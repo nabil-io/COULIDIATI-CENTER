@@ -16,8 +16,17 @@ const ADMIN_HASH_KEY = 'admin-hash';
 const IMG_PREFIX = 'img:';
 
 function store() {
-  return getStore({ name: config.BLOBS_STORE_NAME, consistency: 'strong' });
+  const opts = { name: config.BLOBS_STORE_NAME, consistency: 'strong' };
+  // Environnement Netlify Blobs non injecté automatiquement ici →
+  // fournir siteID + token explicitement, SANS jamais committer le token.
+  const siteID = process.env.SITE_ID || process.env.NETLIFY_SITE_ID || NETLIFY_SITE_ID;
+  const token = process.env.NETLIFY_BLOBS_TOKEN || process.env.NETLIFY_AUTH_TOKEN || process.env.NETLIFY_API_TOKEN;
+  if (siteID && token) { opts.siteID = siteID; opts.token = token; }
+  return getStore(opts);
 }
+
+// ID du site Netlify (non secret). Le token vient de l'environnement.
+const NETLIFY_SITE_ID = '57090608-318a-4e6f-8cc7-025228195b14';
 
 function emptyCatalog() {
   return {

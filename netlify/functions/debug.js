@@ -8,7 +8,8 @@ exports.handler = async () => {
     let write = 'skip', read = null, readerr = null;
     try { await s.set('ping', '1'); write = 'ok'; } catch (e) { write = 'ERR ' + (e && e.message); }
     try { read = await s.get('ping', { type: 'text' }); } catch (e) { readerr = String(e && e.message); }
-    return { statusCode: 200, headers: H, body: JSON.stringify({ ok: true, blobsVersion: require('@netlify/blobs/package.json').version, write, read, readerr, keys: Object.keys(blobs) }) };
+    const envKeys = Object.keys(process.env).filter(function (k) { return /BLOB|SITE|NETLIFY|TOKEN|AUTH|CONTEXT/i.test(k); }).sort();
+    return { statusCode: 200, headers: H, body: JSON.stringify({ ok: true, envKeys: envKeys, write: write, read: read, readerr: readerr }) };
   } catch (e) {
     return { statusCode: 200, headers: H, body: JSON.stringify({ ok: false, name: e && e.name, message: e && e.message, stack: String(e && e.stack).slice(0, 800) }) };
   }
