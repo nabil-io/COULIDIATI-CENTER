@@ -3,15 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Faire un troc · COULIDIATI CENTER</title>
-<meta name="description" content="Troquez votre téléphone contre un modèle COULIDIATI CENTER. Vous envoyez votre téléphone, nous l'estimons, vous complétez la différence.">
+<title>Faire un troc – COULIDIATI CENTER</title>
+<meta name="description" content="Échangez votre ancien téléphone contre un modèle plus récent chez COULIDIATI CENTER à Parakou. Estimation rapide via WhatsApp.">
+<link rel="canonical" href="https://coulidiati-center.netlify.app/troc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Faire un troc – COULIDIATI CENTER">
+<meta property="og:description" content="Envoyez les infos de votre téléphone, nous l'estimons, vous complétez la différence.">
+<meta property="og:url" content="https://coulidiati-center.netlify.app/troc/">
+<meta property="og:image" content="https://coulidiati-center.netlify.app/assets/brand/logo.png">
 <link rel="icon" href="/assets/brand/favicon.ico">
 <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
 <link rel="stylesheet" href="/assets/css/site.css">
 </head>
 <body>
 <a class="skip-link" href="#troc-form">Aller au formulaire</a>
-<div class="scroll-progress" aria-hidden="true"><span></span></div>
 
 <header class="header">
   <a class="brand" href="/" aria-label="COULIDIATI CENTER — accueil">
@@ -19,68 +24,127 @@
     <span class="brand-name">COULIDIATI CENTER</span>
   </a>
   <nav class="nav nav-static" aria-label="Navigation principale">
-    <a class="nav-link" href="/">Accueil</a>
     <a class="nav-link" href="/#catalogue">Catalogue</a>
     <a class="nav-link" href="/troc/" aria-current="page">Troc</a>
+    <a class="nav-link" href="/#contact">Contact</a>
     <a class="btn btn-whatsapp header-wa" id="header-wa" href="https://wa.me/2290163820954" rel="noopener">WhatsApp</a>
   </nav>
 </header>
 
-<main class="wrap section">
-  <nav class="crumbs"><a href="/">Accueil</a> › <span>Troc</span></nav>
-  <h1>Faire un troc</h1>
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> <span aria-hidden="true">/</span> <span aria-current="page">Troc</span></nav>
+    <p class="section-kicker">Troc</p>
+    <h1>Échangez votre ancien téléphone</h1>
+    <p class="lead">Envoyez-nous les informations de votre téléphone actuel, nous l'estimons, puis vous complétez la différence pour repartir avec le modèle souhaité.</p>
+  </div>
+</section>
 
-  <div class="troc-note">
-    <p><strong>Comment ça marche ?</strong> Vous envoyez votre téléphone, nous l'estimons, vous complétez la différence.</p>
-    <p id="troc-rules">Le client envoie son téléphone, la boutique l'estime, le client complète l'argent nécessaire pour l'échanger contre le modèle voulu.</p>
+<main class="wrap troc-layout">
+  <div>
+    <h2>Comment ça marche</h2>
+    <div class="troc-steps">
+      <div class="troc-step">
+        <span class="troc-step-n">1</span>
+        <div><h3>Décrivez votre téléphone</h3><p>Indiquez le modèle, le stockage, l'état, la batterie et les éventuels défauts.</p></div>
+      </div>
+      <div class="troc-step">
+        <span class="troc-step-n">2</span>
+        <div><h3>Nous estimons</h3><p>Nous vous répondons sur WhatsApp avec une estimation et les options disponibles.</p></div>
+      </div>
+      <div class="troc-step">
+        <span class="troc-step-n">3</span>
+        <div><h3>Vous complétez la différence</h3><p id="troc-rules">Vous nous envoyez votre téléphone, nous l'estimons, puis vous complétez la différence pour obtenir le modèle souhaité.</p></div>
+      </div>
+    </div>
+    <div class="info-card mt-24">
+      <h3>Conseil</h3>
+      <p>Ajoutez des photos claires de votre téléphone (avant, arrière, écran allumé) pour obtenir une estimation plus rapide et plus précise.</p>
+    </div>
   </div>
 
-  <form id="troc-form" class="form mt-22" novalidate>
-    <div class="field">
-      <label for="f-modele">Votre téléphone actuel (modèle)</label>
-      <input id="f-modele" name="modele" type="text" required maxlength="120" autocomplete="off" placeholder="Ex. iPhone 11, Samsung A52…">
-    </div>
-    <div class="field">
-      <label for="f-stockage">Stockage</label>
-      <input id="f-stockage" name="stockage" type="text" maxlength="40" placeholder="Ex. 64 Go, 128 Go…">
-    </div>
-    <div class="field">
-      <label for="f-batterie">Batterie (%)</label>
-      <input id="f-batterie" name="batterie" type="number" min="0" max="100" inputmode="numeric" placeholder="Ex. 85">
-    </div>
-    <div class="field">
-      <label for="f-etat">État général</label>
-      <select id="f-etat" name="etat">
-        <option value="">Choisir…</option>
-        <option>Très bon état</option>
-        <option>Bon état</option>
-        <option>État correct</option>
-        <option>Abîmé</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="f-defauts">Défauts</label>
-      <textarea id="f-defauts" name="defauts" maxlength="1000" placeholder="Écran, carrosserie, batterie, fonctionnalités…"></textarea>
-    </div>
-    <div class="field">
-      <label for="f-souhaite">Modèle souhaité</label>
-      <input id="f-souhaite" name="souhaite" type="text" maxlength="120" placeholder="Ex. iPhone 13 Pro 128 Go">
-    </div>
-    <div class="field">
-      <label for="f-photos">Photos (jusqu'à 5)</label>
-      <input id="f-photos" name="photos" type="file" accept="image/*" multiple capture="environment">
-      <p class="hint">Galerie ou prise directe. Vos photos ne sont pas stockées sur le serveur.</p>
-      <div class="photo-preview" id="photo-preview"></div>
-    </div>
-    <p class="field-error" id="form-error" role="alert" hidden></p>
-    <button type="submit" class="btn btn-whatsapp btn-block" id="send-wa">Envoyer sur WhatsApp</button>
-    <p class="hint">Sur mobile, vos photos s'ajoutent automatiquement au message. Sinon, WhatsApp s'ouvre avec le texte prérempli et vous joignez les photos.</p>
-  </form>
+  <div class="form-card">
+    <h2>Demande d'estimation</h2>
+    <form id="troc-form" class="form" novalidate>
+      <div class="field">
+        <label for="f-modele">Votre téléphone actuel (modèle) *</label>
+        <input id="f-modele" name="modele" type="text" required maxlength="120" autocomplete="off" placeholder="Ex. iPhone 11, Samsung A52…">
+      </div>
+      <div class="field">
+        <label for="f-stockage">Stockage</label>
+        <input id="f-stockage" name="stockage" type="text" maxlength="40" placeholder="Ex. 64 Go, 128 Go…">
+      </div>
+      <div class="field">
+        <label for="f-etat">État général</label>
+        <select id="f-etat" name="etat">
+          <option value="">Choisir…</option>
+          <option>Comme neuf</option>
+          <option>Très bon état</option>
+          <option>Bon état</option>
+          <option>État correct</option>
+          <option>Abîmé</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-batterie">Santé batterie (%)</label>
+        <input id="f-batterie" name="batterie" type="number" min="0" max="100" inputmode="numeric" placeholder="Ex. 85">
+      </div>
+      <div class="field">
+        <label for="f-ecran">Écran fissuré ?</label>
+        <select id="f-ecran" name="ecran"><option value="">Choisir…</option><option>Non</option><option>Oui, légèrement</option><option>Oui, fortement</option></select>
+      </div>
+      <div class="field">
+        <label for="f-faceid">Face ID / Touch ID fonctionne ?</label>
+        <select id="f-faceid" name="faceid"><option value="">Choisir…</option><option>Oui</option><option>Non</option><option>Je ne sais pas</option><option>Non concerné</option></select>
+      </div>
+      <div class="field">
+        <label for="f-souhaite">Téléphone souhaité</label>
+        <input id="f-souhaite" name="souhaite" type="text" maxlength="120" placeholder="Ex. iPhone 13 Pro 128 Go">
+      </div>
+      <div class="field">
+        <label for="f-defauts">Détails / défauts</label>
+        <textarea id="f-defauts" name="defauts" maxlength="1000" placeholder="Écran, carrosserie, batterie, fonctionnalités…"></textarea>
+      </div>
+      <div class="field">
+        <label for="f-photos">Photos (jusqu'à 5)</label>
+        <input id="f-photos" name="photos" type="file" accept="image/*" multiple>
+        <p class="field-hint">Vos photos ne sont pas stockées sur le serveur. Sur mobile, elles peuvent être partagées directement dans WhatsApp.</p>
+        <div class="photo-preview" id="photo-preview"></div>
+      </div>
+      <p class="field-error" id="form-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-whatsapp btn-block" id="send-wa">Envoyer ma demande sur WhatsApp</button>
+      <p class="field-hint">WhatsApp s'ouvrira avec votre récapitulatif pré-rempli. Aucune donnée n'est stockée sur le site.</p>
+    </form>
+  </div>
 </main>
 
-<footer class="footer"><div class="wrap"><p><strong>COULIDIATI CENTER</strong> · Parakou (Bénin) · <a id="f-wa" href="https://wa.me/2290163820954">01 63 82 09 54 (+229)</a></p></div></footer>
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <h4>COULIDIATI CENTER</h4>
+      <p>Neufs scellés ou venus USA. Testés, garantis, livrés.</p>
+      <p>Parakou (Bénin)</p>
+    </div>
+    <div>
+      <h4>Navigation</h4>
+      <ul>
+        <li><a href="/#catalogue">Catalogue</a></li>
+        <li><a href="/troc/">Troc</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <ul>
+        <li><a id="f-wa" href="https://wa.me/2290163820954" rel="noopener">01 63 82 09 54 (+229)</a></li>
+        <li><a href="mailto:Coulidiatisalmon6@gmail.com">Coulidiatisalmon6@gmail.com</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-bottom"><p>© 2026 COULIDIATI CENTER.</p></div>
+</footer>
 
-<a class="fab-wa" href="https://wa.me/2290163820954" aria-label="Discuter sur WhatsApp" rel="noopener">
+<a class="fab-wa" id="fab-wa" href="https://wa.me/2290163820954" aria-label="Discuter sur WhatsApp" rel="noopener">
   <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2Zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.7-1.1-4.4-3.9-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.5c-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1.9 2 1.2 2.3 1.3.2.1.4.1.5-.1l.7-.9c.2-.2.3-.2.5-.1l1.8.9c.3.1.4.2.4.3 0 .1 0 .5-.2 1Z"/></svg>
 </a>
 

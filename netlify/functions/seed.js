@@ -9,19 +9,24 @@
 
 const SETTINGS = {
   name: 'COULIDIATI CENTER',
-  slogan: 'Vos téléphones, neufs ou venus USA, au meilleur prix',
+  slogan: 'Neufs scellés ou venus USA. Testés, garantis, livrés.',
   logoUrl: '/assets/brand/logo.svg',
   whatsapp: '2290163820954', // +229 01 63 82 09 54
   whatsappDisplay: '01 63 82 09 54 (+229)',
   email: 'Coulidiatisalmon6@gmail.com',
   city: 'Parakou (Bénin)',
+  landmark: '[À COMPLÉTER : repère / quartier]', // repère/quartier, éditable en admin
+  hours: '[À COMPLÉTER : horaires]', // éditable en admin
   deliveryZones: 'Livraison partout au Bénin et au Burkina Faso.',
   deliveryRates: '', // tarifs non communiqués : champ libre
-  payment: '', // non communiqué : champ libre, masqué s'il est vide
+  payment: '', // rétrocompat
+  paymentMethods: '[À COMPLÉTER : moyens de paiement]', // éditable en admin
+  guarantee: '[À COMPLÉTER : garantie]', // éditable en admin
+  reassurance: 'Téléphones testés · Garantie [À COMPLÉTER] · Livraison Bénin & Burkina · Paiement [À COMPLÉTER] · Réponse rapide WhatsApp',
   trocRules:
-    "Le client envoie son téléphone, la boutique l'estime, le client complète l'argent nécessaire pour l'échanger contre le modèle voulu.",
+    "Vous nous envoyez votre téléphone, nous l'estimons, puis vous complétez la différence pour obtenir le modèle souhaité.",
   homeText:
-    'COULIDIATI CENTER, votre boutique de téléphones à Parakou. Neufs scellés, iPhone venus USA, et troc.',
+    'COULIDIATI CENTER, votre boutique de téléphones à Parakou. Neufs scellés, iPhone venus USA, et troc. Commandez directement sur WhatsApp.',
   currency: 'FCFA',
 };
 
@@ -33,7 +38,7 @@ const CATEGORIES = [
   { id: 'troc', name: 'Troc', order: 5, hidden: true }, // page dédiée, pas une catégorie produit
 ];
 
-// États possibles d'un produit.
+// États possibles d'un produit (rétrocompat catalogue).
 const STATES = [
   { id: 'neuf-scelle', label: 'Neuf scellé' },
   { id: 'venu-usa', label: 'Venu USA' },
@@ -41,13 +46,31 @@ const STATES = [
   { id: 'autre', label: 'Autre' },
 ];
 
+// Types produit (filtre public)
+const TYPES = [
+  { id: 'neuf', label: 'Neuf scellé' },
+  { id: 'usa', label: 'Venu USA' },
+];
+
+// Grille d'état canonique (affichée sur le site). L'état concerne l'apparence ; la batterie est indiquée à part en %.
+const CONDITIONS = [
+  { id: 'neuf-scelle', label: 'Neuf scellé', desc: 'Jamais ouvert, blister d’origine.' },
+  { id: 'comme-neuf', label: 'Comme neuf', desc: 'Aucune trace visible.' },
+  { id: 'tres-bon', label: 'Très bon état', desc: 'Micro-rayures invisibles à 30 cm.' },
+  { id: 'bon', label: 'Bon état', desc: 'Traces d’usage visibles, fonctionnement parfait.' },
+];
+
 function product(p) {
+  const type = p.type || (p.category === 'venus-usa' || p.state === 'venu-usa' ? 'usa' : 'neuf');
+  const condition = p.condition || (type === 'neuf' ? 'neuf-scelle' : '');
   return Object.assign(
     {
       id: p.id,
       name: p.name,
       category: p.category,
+      type,
       state: p.state,
+      condition,
       variants: p.variants, // [{ label, price }] price = entier FCFA
       description: p.description || '',
       photos: p.photos || [], // [{ id, src, alt }]
@@ -58,10 +81,13 @@ function product(p) {
         cosmetic: '',
         warranty: '',
         stockQty: null,
+        unlock: '',
+        boxContents: '',
       },
       visible: true,
       soldOut: false,
       isNew: false,
+      featured: !!p.featured,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     },
@@ -180,4 +206,4 @@ const PRODUCTS = [
   }),
 ];
 
-module.exports = { SETTINGS, CATEGORIES, STATES, PRODUCTS };
+module.exports = { SETTINGS, CATEGORIES, STATES, TYPES, CONDITIONS, PRODUCTS };

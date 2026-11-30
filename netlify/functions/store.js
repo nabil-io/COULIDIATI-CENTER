@@ -43,6 +43,25 @@ function freshCatalog() {
   return c;
 }
 
+function normalizeProduct(p) {
+  if (!p || typeof p !== 'object') return p;
+  const type = p.type || (p.category === 'venus-usa' || p.state === 'venu-usa' ? 'usa' : 'neuf');
+  const condition = p.condition || (p.state === 'neuf-scelle' ? 'neuf-scelle' : type === 'neuf' ? 'neuf-scelle' : '');
+  const optional = Object.assign({ colors: [], ram: '', batteryPct: null, cosmetic: '', warranty: '', stockQty: null, unlock: '', boxContents: '' }, p.optional || {});
+  // migrate old `payment` into paymentMethods if present
+  return Object.assign({}, p, {
+    type,
+    condition,
+    featured: !!p.featured,
+    optional,
+    variants: Array.isArray(p.variants) ? p.variants : [],
+    photos: Array.isArray(p.photos) ? p.photos : [],
+    visible: p.visible !== false,
+    soldOut: !!p.soldOut,
+    isNew: !!p.isNew,
+  });
+}
+
 // Charge le catalogue. Si le stockage est vide → seed des 10 modèles.
 async function loadCatalog() {
   const s = store();
@@ -62,10 +81,11 @@ async function loadCatalog() {
     }
     return fresh;
   }
-  // garantir les champs minimaux
+  // garantir les champs minimaux + migration douce (aucune donnée perdue)
   raw.settings = Object.assign({}, seed.SETTINGS, raw.settings || {});
+  if (!raw.settings.paymentMethods && raw.settings.payment) raw.settings.paymentMethods = raw.settings.payment;
   raw.categories = Array.isArray(raw.categories) ? raw.categories : seed.CATEGORIES.slice();
-  raw.products = Array.isArray(raw.products) ? raw.products : [];
+  raw.products = Array.isArray(raw.products) ? raw.products.map(normalizeProduct) : [];
   raw.version = typeof raw.version === 'number' ? raw.version : 0;
   return raw;
 }

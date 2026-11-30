@@ -52,7 +52,10 @@ exports.handler = async (event) => {
     const image = photo ? (photo.src.startsWith('http') ? photo.src : base + photo.src) : `${base}/assets/brand/logo.png`;
     const title = `${product.name} · COULIDIATI CENTER`;
     const priceText = `${formatPrice(minPrice)}${product.variants && product.variants.length > 1 ? ' et plus' : ''}`;
-    const desc = `${priceText} "” ${(product.variants || []).map((v) => v.label + ' : ' + formatPrice(v.price)).join(', ')}. ${stateLabel(product.state)}. COULIDIATI CENTER, Parakou.`;
+    const typeTxt = (product.type === 'usa' || product.state === 'venu-usa') ? 'Venu USA' : 'Neuf scellé';
+    const condMap = { 'neuf-scelle':'Neuf scellé','comme-neuf':'Comme neuf','tres-bon':'Très bon état','bon':'Bon état' };
+    const condTxt = condMap[product.condition] || (typeTxt === 'Venu USA' ? 'Venu USA' : stateLabel(product.state));
+    const desc = `${product.name} – ${priceText}. ${condTxt}. COULIDIATI CENTER à Parakou. Livraison Bénin et Burkina Faso. Commandez sur WhatsApp.`;
     const url = `${base}/produit/${encodeURIComponent(product.id)}`;
 
     // donnÃ©es produit embarquÃ©es (Ã©chappÃ©es) pour hydratation client
@@ -60,34 +63,50 @@ exports.handler = async (event) => {
       id: product.id,
       name: product.name,
       state: product.state,
+      type: product.type || '',
+      condition: product.condition || '',
       variants: product.variants || [],
       description: product.description || '',
       photos: product.photos || [],
       optional: product.optional || {},
       soldOut: !!product.soldOut,
+      featured: !!product.featured,
       category: product.category,
     }).replace(/</g, '\\u003c');
 
     const whatsapp = (settings.whatsapp || '2290163820954').replace(/[^\d]/g, '');
 
     const bodyHtml = `
-<main class="wrap">
-  <nav class="crumbs"><a href="/">Accueil</a> "º <span>${esc(product.name)}</span></nav>
+<main class="wrap product-page">
+  <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">Accueil</a> <span aria-hidden="true">/</span> <a href="/#catalogue">Catalogue</a> <span aria-hidden="true">/</span> <span aria-current="page">${esc(product.name)}</span></nav>
   <article class="product" id="product-root">
-    <div class="gallery" id="gallery" aria-label="Galerie"></div>
+    <div class="gallery" id="gallery" aria-label="Galerie photos"></div>
     <div class="product-info">
+      <div class="badges">
+        <span class="badge ${typeTxt === 'Venu USA' ? 'badge-usa' : 'badge-neuf'}">${esc(typeTxt)}</span>
+        ${product.soldOut ? '<span class="badge badge-out">Épuisé</span>' : '<span class="badge" style="background:#EAF7F1;color:#166534">Disponible</span>'}
+      </div>
       <h1>${esc(product.name)}</h1>
-      <p class="state">${esc(stateLabel(product.state))}${product.soldOut ? ' · <strong>Ã‰puisÃ©</strong>' : ''}</p>
+      <p class="product-state">${esc(condTxt)}${(product.optional && product.optional.batteryPct != null && product.optional.batteryPct !== '' && typeTxt === 'Venu USA') ? ' · Batterie ' + esc(String(product.optional.batteryPct)) + ' %' : ''}</p>
+      <p class="variant-label">Stockage</p>
       <div class="variants" id="variants" role="group" aria-label="Choix du stockage"></div>
       <p class="price" id="price">${esc(priceText)}</p>
-      <p class="share"><button type="button" id="share" class="btn btn-ghost">Partager ce produit</button></p>
-      ${product.description ? `<p class="desc">${esc(product.description)}</p>` : ''}
-      <dl class="optional" id="optional"></dl>
+      <div class="product-actions">
+        <a id="order" class="btn btn-whatsapp btn-block ${product.soldOut ? 'is-disabled' : ''}" ${product.soldOut ? 'aria-disabled="true"' : ''} href="#" rel="noopener">Commander sur WhatsApp</a>
+        <a id="troc-link" class="btn btn-ghost btn-block" href="/troc/">Proposer un troc pour ce téléphone</a>
+        <button type="button" id="share" class="btn btn-ghost btn-block">Partager ce produit</button>
+      </div>
+      <dl class="specs" id="specs"></dl>
+      ${product.description ? `<div class="product-desc"><h2>Description</h2><p>${esc(product.description)}</p></div>` : ''}
     </div>
   </article>
+  <section class="similar" aria-labelledby="sim-title">
+    <h2 id="sim-title">Produits similaires</h2>
+    <div class="grid" id="similar-grid"></div>
+  </section>
 </main>
 <div class="order-sticky">
-  <a id="order" class="btn btn-whatsapp btn-block ${product.soldOut ? 'is-disabled' : ''}" ${product.soldOut ? 'aria-disabled="true"' : ''} href="#" rel="noopener">Commander sur WhatsApp</a>
+  <a id="order-sticky" class="btn btn-whatsapp btn-block ${product.soldOut ? 'is-disabled' : ''}" ${product.soldOut ? 'aria-disabled="true"' : ''} href="#" rel="noopener">Commander sur WhatsApp</a>
 </div>
 <script type="application/json" id="product-data">${dataJson}</script>
 <script src="/assets/js/format.js" defer></script>
@@ -110,7 +129,8 @@ function stateLabel(state) {
 
 function shell(settings, o) {
   const name = esc(settings.name || 'COULIDIATI CENTER');
-  const city = esc(settings.city || 'Parakou (BÃ©nin)');
+  const city = esc(settings.city || 'Parakou (Bénin)');
+  const wa = esc((settings.whatsapp || '2290163820954').replace(/[^\d]/g, ''));
   return `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -136,25 +156,24 @@ function shell(settings, o) {
 <script type="application/ld+json">${jsonLd(settings, o)}</script>
 </head>
 <body class="has-sticky-order">
-<div class="scroll-progress" aria-hidden="true"><span></span></div>
-<header class="header" id="top">
-  <a class="brand" href="/" aria-label="${name}">
+<a class="skip-link" href="#product-root">Aller au produit</a>
+<header class="header" id="header">
+  <a class="brand" href="/" aria-label="${name} — accueil">
     <img class="brand-logo" src="${esc(settings.logoUrl || '/assets/brand/logo.svg')}" alt="" width="40" height="40">
     <span class="brand-name">${name}</span>
   </a>
   <nav class="nav nav-static" aria-label="Navigation principale">
-    <a class="nav-link" href="/">Accueil</a>
     <a class="nav-link" href="/#catalogue">Catalogue</a>
     <a class="nav-link" href="/troc/">Troc</a>
-    <a class="btn btn-whatsapp header-wa" href="https://wa.me/${esc((settings.whatsapp || '2290163820954').replace(/[^\d]/g, ''))}" rel="noopener">WhatsApp</a>
+    <a class="nav-link" href="/#contact">Contact</a>
+    <a class="btn btn-whatsapp header-wa" href="https://wa.me/${wa}" rel="noopener">WhatsApp</a>
   </nav>
 </header>
 ${o.body}
-<footer class="footer"><p>${name} · ${city}</p></footer>
-<a class="fab-wa" href="https://wa.me/${esc((settings.whatsapp || '2290163820954').replace(/[^\d]/g, ''))}" aria-label="Discuter sur WhatsApp" rel="noopener">
+<footer class="footer"><div class="wrap footer-bottom"><p>${name} · ${city} · <a href="https://wa.me/${wa}" rel="noopener">WhatsApp</a></p></div></footer>
+<a class="fab-wa" href="https://wa.me/${wa}" aria-label="Discuter sur WhatsApp" rel="noopener">
   <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2Zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.7-1.1-4.4-3.9-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.5c-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1.9 2 1.2 2.3 1.3.2.1.4.1.5-.1l.7-.9c.2-.2.3-.2.5-.1l1.8.9c.3.1.4.2.4.3 0 .1 0 .5-.2 1Z"/></svg>
 </a>
-
 </body>
 </html>`;
 }
